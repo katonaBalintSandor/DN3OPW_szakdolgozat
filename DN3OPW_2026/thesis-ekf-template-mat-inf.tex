@@ -1,0 +1,2189 @@
+\documentclass[
+% opciók nélkül: egyoldalas nyomtatás, elektronikus verzió
+% twoside,
+% tocnopagenum,
+]{thesis-ekf}
+\PassOptionsToPackage{defaults=hu-min}{magyar.ldf}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[magyar]{babel}
+\usepackage{mathtools,amssymb,amsthm,pdfpages}
+\usepackage{graphicx}
+\usepackage{verbatim}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{url}
+\usepackage{upquote}
+\usepackage{hyperref}
+\usepackage{xurl}
+\usepackage{tabularx}
+\usepackage{listings}
+\usepackage{listingsutf8}
+\usepackage{caption}
+\usepackage{needspace}
+\renewcommand{\subsectionautorefname}{}
+\renewcommand{\sectionautorefname}{}
+\captionsetup[lstlisting]{
+	name={kód.},
+	labelsep=space
+}
+\captionsetup[lstlisting]{position=top}
+\renewcommand{\subsectionautorefname}{alfejezet}
+\renewcommand{\sectionautorefname}{fejezet}
+\interfootnotelinepenalty=10000
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\footnotestyle{rule=fourth}
+
+\lstdefinestyle{console}{
+	basicstyle=\ttfamily\small,
+	frame=single,
+	breaklines=true,
+	showstringspaces=false
+}
+
+\lstset{ 
+	language=Python, 
+	basicstyle=\ttfamily\small, 
+	keywordstyle=\color{blue}, 
+	commentstyle=\color{gray}, 
+	stringstyle=\color{green!60!black}, 
+	breaklines=true, 
+	frame=single, 
+	showstringspaces=false, 
+	inputencoding=utf8, 
+	extendedchars=true, 
+	columns=fullflexible, 
+	keepspaces=true, 
+	inputencoding=utf8, 
+	extendedchars=true, 
+	literate= 
+	{á}{{\'a}}1 
+	{é}{{\'e}}1 
+	{í}{{\'i}}1 
+	{ó}{{\'o}}1 
+	{ö}{{\"o}}1 
+	{ő}{{\H{o}}}1 
+	{ú}{{\'u}}1 
+	{ü}{{\"u}}1 
+	{ű}{{\H{u}}}1 
+	{Á}{{\'A}}1 
+	{É}{{\'E}}1 
+	{Í}{{\'I}}1 
+	{Ó}{{\'O}}1 
+	{Ö}{{\"O}}1 
+	{Ő}{{\H{O}}}1 
+	{Ú}{{\'U}}1 
+	{Ü}{{\"U}}1 
+	{Ű}{{\H{U}}}1 
+	}
+
+\newtheorem{tetel}{Tétel}[chapter]
+\theoremstyle{definition}
+\newtheorem{definicio}[tetel]{Definíció}
+\theoremstyle{remark}
+\newtheorem{megjegyzes}[tetel]{Megjegyzés}
+
+\begin{document}
+	
+\institute{Matematikai és Informatikai Intézet}
+\title{Többplatformos könyvtárkezelő rendszer tervezése és megvalósítása}
+\author{Katona Bálint Sándor\\ Programtervező informatikus BSc}
+\supervisor{Kovács Ádám\\ Tanársegéd}
+\city{Eger}
+\date{2026}
+\maketitle
+\tableofcontents
+	
+\chapter*{Bevezetés}
+\addcontentsline{toc}{chapter}{Bevezetés}
+	
+A dolgozat kiinduló problémája, hogy a hagyományos könyvtári rendszerek több esetben nem biztosítanak a felhasználók számára gyors, egységes és digitálisan is hatékonyan használható szolgáltatásokat \cite{libraries_digital_issues_2023}. A digitális könyvtárak fejlődésével párhuzamosan a felhasználói igények is jelentősen megváltoztak: egyre nagyobb hangsúlyt kap az online hozzáférés, az integrált szolgáltatások és az azonnali információelérés lehetősége. Ezzel szemben a hagyományos rendszerek gyakran elkülönülten kezelik az egyes funkciókat, ami csökkenti a használhatóságot és a felhasználói élményt.
+
+További problémát jelent, hogy a könyvtári rendszerek jelentős részében a felhasználói interakciók és közösségi funkciók korlátozottan jelennek meg, annak ellenére, hogy ezek a modern információs rendszerek fontos elemei. A hivatkozott szakirodalom alapján az integrált szolgáltatásokat nyújtó digitális könyvtári rendszerek javíthatják az információkeresés és a felhasználói aktivitás támogatását \cite{libraries_digital_challenges_2024,libraries_digital_issues_2023}. Ez indokolja olyan integrált könyvtári rendszer fejlesztését, amely egységes adatkezeléssel támogatja a keresést, a kölcsönzést, az eseménykezelést és a közösségi interakciókat.
+
+A dolgozat célja egy többplatformos könyvtárkezelő rendszer prototípusának tervezése és megvalósítása, amely asztali és mobil környezetben is támogatja a könyvkeresést, a kölcsönzést és egyes közösségi funkciókat. 
+
+A megvalósított prototípus több könyvtár állományát közös adatbázisban kezeli, a kliensalkalmazások pedig eltérő hozzáférési modellen keresztül érik el ezeket az adatokat. A felhasználók mindkét kliensen kereshetnek könyveket, ellenőrizhetik azok elérhetőségét, és kezdeményezhetik a kölcsönzést. A rendszer közösségi funkciókat is tartalmaz: a felhasználók véleményt írhatnak és hozzászólhatnak mások bejegyzéseihez. A megoldás a nyilvántartási és keresési funkciók mellett eseménykezelési szolgáltatásokat is integrál.
+
+A fejlesztés során fontos szempont volt a többplatformos használhatóság biztosítása. Az asztali kliensalkalmazás Python és Tkinter alapokon készült, míg a mobilplatform támogatását egy Java nyelven fejlesztett Android alkalmazás biztosítja.
+
+A rendszer többkomponensű prototípus; architektúráját és adat-hozzáférési modelljét a \ref{sec:rendszer_architektura} alfejezet mutatja be.
+
+A további fejezetek ennek megfelelően bemutatják a felhasznált technológiákat, a rendszer felépítését, az adatkezelési megoldásokat, valamint a főbb funkciók implementációját különböző platformokon. Ez a rendszerszemlélet indokolja, hogy a dolgozat az asztali alkalmazás mellett kitér a mobilos, szerveroldali és adatbázis-kezelési komponensekre is.
+	
+\section{Forráskódok elérhetősége}
+	\begin{itemize}
+		\item GitHub Python forráskód: \url{https://github.com/katonaBalintSandor/DN3OPW\_2026\_Python}
+	\end{itemize}
+		\begin{itemize}
+		\item GitHub Java forráskód: \url{https://github.com/katonaBalintSandor/DN3OPW\_2026\_Java}
+	\end{itemize}
+	
+\chapter{A fejlesztés technológiai környezete}
+
+\section{Python}
+
+A rendszer asztali kliensének megvalósításához a Python nyelvet választottam \cite{python_scientific,python_research}.  A döntést elsősorban a gyors prototípuskészítés és a GUI fejlesztés egyszerűsége indokolta.
+
+Alternatív megoldásként szóba jöhetett volna például a C\# (WPF) vagy a Java (JavaFX),  amelyek modernebb felhasználói felületet biztosítanak. Ezeket azonban elvetettem, mivel a projekt során fontos szempont volt a gyors fejlesztés és az egyszerű integráció a már meglévő Python alapú ajánlórendszerrel.
+
+A Python alkalmazása ugyanakkor kompromisszumot jelentett a felhasználói felület megjelenése terén, amit a CustomTkinter használatával részben kompenzáltam.
+
+\section{Tkinter}
+
+A grafikus felület kialakításához a Tkinter \cite{tkinter_book} könyvtárat használtam.  A választás indoka az volt, hogy a Tkinter a Python beépített GUI könyvtára, így nem igényel külön telepítést, és egyszerűen integrálható a meglévő kódbázisba.
+
+Alternatívaként szóba jöhetett volna a PyQt vagy a Kivy, amelyek modernebb és platformfüggetlenebb megjelenést biztosítanak. Ezek használata azonban jelentősen növelte volna a projekt komplexitását és a tanulási időt.
+
+A Tkinter hátránya a korlátozott megjelenés, amelyet a CustomTkinter \cite{hci_book,customtkinter} könyvtár használatával próbáltam javítani.
+
+\section{Java}
+
+Az Android kliens fejlesztéséhez Java nyelvet használtam \cite{java_book}.  A választás indoka az volt, hogy a Java stabil és széles körben támogatott az Android platformon.
+
+Alternatívaként a Kotlin is szóba jöhetett volna, amely modernebb nyelvi megoldásokat kínál. A projekt során azonban a Java mellett döntöttem, mivel ebben már rendelkeztem gyakorlattal, 
+és így a fejlesztés gyorsabban haladt.
+
+Ez a döntés ugyanakkor kompromisszumot jelentett, mivel a Kotlin rövidebb és kifejezőbb kódot eredményezhetett volna.
+
+\section{PHP}
+
+A backend megvalósításához PHP \cite{php_modern} nyelvet használtam. A választás fő oka a könnyű integrálhatóság volt a XAMPP alapú fejlesztői környezetben,  valamint az egyszerű REST-szerű API kialakítás lehetősége.
+
+Alternatív megoldásként szóba jöhetett volna a Node.js vagy a Python alapú Flask/Django backend. Ezek használata azonban új technológiai stack bevezetését igényelte volna, ami a projekt időkerete miatt nem volt célszerű.
+
+A jelen prototípusban alkalmazott egyszerű PHP-végpontos backend kompromisszumot jelent a strukturáltabb keretrendszeres backend megoldásokhoz képest.
+
+\section{MySQL}
+
+Az adatok tárolására MySQL \cite{dbms_compare_multi} adatbázis-kezelőt választottam. A döntést a relációs modell jól strukturálhatósága és a tranzakciókezelés támogatása indokolta, amely különösen fontos a kölcsönzési műveletek során.
+
+Alternatívaként NoSQL megoldás (pl. MongoDB) is szóba jöhetett volna, azonban a rendszer erősen strukturált adatkapcsolatai miatt a relációs modell bizonyult megfelelőbbnek.
+
+A MySQL megfelelő megszorításokkal, idegen kulcsokkal és tranzakciókezeléssel támogatja az adatok konzisztens kezelését, ugyanakkor a sémaváltozások kezelése kötöttebb, mint egyes NoSQL megoldásoknál.
+
+\section{Technológiai döntések összefoglalása}
+
+Az ezekből következő architekturális döntések részletes elemzése a \ref{subsec:adat-hozzaferesi-modell} és \ref{subsec:architekturali-kompromisszum} alfejezetekben találhatóak.
+
+	
+\chapter{Rendszerterv}
+
+\section{A rendszer architektúrája}
+\label{sec:rendszer_architektura}
+
+A fejlesztett könyvtárkezelő rendszer több együttműködő komponensből álló, többplatformos szoftverprototípus. A rendszer két kliensoldali alkalmazást tartalmaz: egy Python alapú asztali klienst és egy Java alapú Android klienst. A két kliens azonos funkcionális célokat szolgál, azonban eltérő architekturális megoldásokat alkalmaz \cite{fowler_arch}.
+
+A dolgozat célja ennek megfelelően nem egy teljesen egységes architektúra bemutatása, hanem egy többplatformos könyvtárkezelő rendszer működő prototípusának megvalósítása, valamint az architekturális döntések és azok következményeinek elemzése.
+
+A kód szervezése során törekedtem arra, hogy az ismétlődő adatbázisműveletek a modellekben kerüljenek megvalósításra, így a nézetek nem tartalmaznak közvetlen SQL-lekérdezéseket. Ez csökkenti a kóduplikációt és elősegíti az egységes adatkezelést.
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}[
+		node distance=2.6cm and 5.2cm,
+		box/.style={
+			draw,
+			rounded corners,
+			align=center,
+			minimum width=5.2cm,
+			minimum height=1.5cm
+		},
+		line/.style={-{Latex[length=3mm]}, thick}
+		]
+		
+		\node[box] (desktop) {Python asztali kliens\\(Tkinter / CustomTkinter)};
+		\node[box, right=of desktop] (db) {MySQL adatbázis};
+		
+		\node[box, below=of desktop] (android) {Android kliens\\(Java)};
+		\node[box, right=of android] (php) {PHP backend\\(REST-szerű API)};
+		
+		\draw[line] (desktop) -- (db);
+		\node at ($(desktop)!0.5!(db)+(0,1.1)$) {közvetlen adatbázis-kapcsolat};
+		
+		\draw[line] (android) -- (php);
+		\node at ($(android)!0.5!(php)+(0,0.5)$) {HTTP kérések};
+		
+		\draw[line] (php.north) -- (db.south);
+		\node at ($(php.north)!0.5!(db.south)+(1.8,0)$) {SQL műveletek};
+		
+	\end{tikzpicture}
+	\caption{A könyvtárkezelő rendszer összefoglaló architektúrája}
+	\label{fig:rendszer_architektura}
+\end{figure}
+
+\subsection{Fejlesztői demonstrációs környezet és elvi éles üzemeltetés}
+
+Fontos elkülöníteni a dolgozatban bemutatott fejlesztői demonstrációs környezetet és a rendszer elvi éles üzemeltetési modelljét. A megvalósítás és a tesztelés során a rendszer lokális környezetben futott, ahol a Python kliens, a PHP backend és a MySQL adatbázis ugyanazon a gépen vagy azonos helyi hálózati környezetben működött. Ennek megfelelően a dokumentációban szereplő \texttt{localhost}, XAMPP, kézi fájlmásolás és egyszerű fejlesztői adatbázis-beállítások a demonstrációs környezethez tartoznak.
+
+Ezzel szemben az elvi éles működési modellben a kliensalkalmazások és a szerveroldali komponensek elkülönülnek. Ebben az esetben a mobil kliens és egy továbbfejlesztett asztali kliens is szerveroldali API-n keresztül kommunikálna, míg az adatbázis közvetlenül nem lenne elérhető a kliensoldalról. Az alkalmazáskiszolgáló, az adatbázisszerver és a fájltárolás külön infrastruktúrán is elhelyezhető, megfelelő jogosultságkezeléssel és biztonsági beállításokkal.
+
+A dolgozatban bemutatott konkrét lépések tehát nem éles üzemeltetési ajánlásként, hanem a fejlesztéshez és a bemutatáshoz használt környezet dokumentációjaként értelmezendők.
+
+Az alkalmazott adat-hozzáférési modell indoklását és következményeit a \ref{subsec:adat-hozzaferesi-modell} és \aref{subsec:architekturali-kompromisszum} alfejezetek részletezik.
+
+\subsection{Az adat-hozzáférési modell indoklása}
+\label{subsec:adat-hozzaferesi-modell}
+
+A közvetlen adatbázis-hozzáférés egyik legfontosabb hátránya, hogy az asztali kliens ismeri az adatbázis szerkezetét, az SQL-lekérdezéseket és az üzleti szabályok egy részét. Emiatt a kliens erősen összekapcsolódik a perzisztens adattárolási réteggel. Ha az adatbázisséma, egy lekérdezés vagy egy üzleti szabály megváltozik, akkor az nemcsak a szerveroldali réteget, hanem közvetlenül a kliensalkalmazást is érinti. Ez növeli a csatoltságot és rontja a karbantarthatóságot.
+
+Az Android kliens esetében köztes backend réteg került kialakításra. Ennek oka az volt, hogy mobil környezetben a közvetlen adatbázis-elérés biztonsági és üzemeltetési szempontból nem lenne megfelelő. A PHP backend fogadja a kliens kéréseit, validálja a bemeneti adatokat, végrehajtja az adatbázisműveleteket, majd JSON válaszokat ad vissza. Ebben a modellben a kliens nem ismeri közvetlenül az adatbázis belső szerkezetét, így az adatkezelés kontrolláltabb módon valósul meg.
+
+A kétféle adat-hozzáférési modell következtében a rendszerben az üzleti logika részben megosztva jelenik meg. Az asztali kliens esetében bizonyos szabályok közvetlenül a kliensoldali modellekben és adatbázisműveletekben jelennek meg, míg az Android klienshez kapcsolódó működésnél ugyanezek vagy ezekkel ekvivalens szabályok a backend rétegben valósulnak meg. Ilyen szabály például a készletellenőrzés, a jogosultság-ellenőrzés, a regisztráció során az egyediségvizsgálat vagy a kölcsönzési tranzakció kezelése \cite{redbook}.
+
+Ez a megoldás működőképes prototípust eredményezett, de nem tekinthető ideális végleges architektúrának \cite{microservices_scaling,microservices}. Egy egységesebb megközelítésben minden kliens ugyanazon szerveroldali API-n keresztül érné el az adatokat, és a validáció, a hitelesítés, a jogosultságkezelés, valamint a tranzakciókezelés teljes egészében a backend rétegbe kerülne.
+
+A fejlesztés során alkalmazott telepítési modell elsősorban helyi, demonstrációs környezetre épült. A Python asztali kliens és a PHP backend is lokális fejlesztői környezetben működött, míg az adatbázist egy helyben futó MySQL példány biztosította. Ez a megoldás alkalmas volt a funkciók kipróbálására és a rendszer működésének bemutatására, ugyanakkor nem tekinthető teljes értékű éles telepítési modellnek.
+
+\subsection{Az architekturális kompromisszum következményei}
+\label{subsec:architekturali-kompromisszum}
+
+A rendszerben alkalmazott eltérő adat-hozzáférési modell a demonstrációs környezetben tudatos fejlesztési kompromisszum volt. Ez a megoldás lehetővé tette a gyors prototípuskészítést, ugyanakkor több architekturális kockázatot is eredményez.
+
+A legfontosabb probléma, hogy a rendszer nem egységes szolgáltatási modell szerint működik. Az asztali kliens közvetlen adatbázis-elérése miatt az adatkezeléshez kapcsolódó szabályok egy része kliensoldalon jelenik meg, míg az Android kliens esetében ugyanezek a szabályok a backendben kerülnek végrehajtásra. Ez azt jelenti, hogy az üzleti logika, a validáció, valamint bizonyos hitelesítési és jogosultsági ellenőrzések nem egyetlen központi rétegben koncentrálódnak.
+
+Ennek több következménye van. Egyrészt nő a szabályduplikáció veszélye, mivel azonos vagy közel azonos működési szabályokat több helyen kell implementálni. Ha például változik a regisztrációs ellenőrzés, a kölcsönzés feltételrendszere vagy egy adminisztratív jogosultsági szabály, akkor azt nem elegendő egyetlen helyen módosítani. Másrészt fennáll az eltérő viselkedés kockázata: előfordulhat, hogy ugyanaz a művelet az egyik kliensből engedélyezett, míg a másikból nem, pusztán azért, mert az ellenőrzési logika két külön helyen valósul meg.
+
+Az eltérő adat-hozzáférési modell a hitelesítés és a jogosultságkezelés szempontjából is kevésbé kedvező. Egységes API-alapú rendszerben a hitelesítés, a hozzáférés-szabályozás és az auditálható műveletvégrehajtás központilag kezelhető. A jelenlegi demonstrációs modellben azonban az asztali kliens közvetlen adatbázis-kapcsolata miatt a kliensoldal részben adatkezelési szerepet is betölt. Ez fejlesztői környezetben elfogadható, de éles architektúraként nem ideális, mert a hozzáférés-ellenőrzés nem teljesen centralizált.
+
+További következmény a karbantarthatóság romlása. Az asztali kliens közvetlenül függ az adatbázissémától, a konkrét SQL-lekérdezésektől és bizonyos üzleti szabályoktól. Ha a séma vagy egy kritikus lekérdezés megváltozik, akkor az nemcsak a szerveroldalt, hanem közvetlenül a kliensprogramot is érinti. Ez növeli a módosítási költséget, a regressziós hibák kockázatát, és megnehezíti a rendszer későbbi bővítését.
+
+A kompromisszum tehát rövid távon gyorsabb megvalósítást tett lehetővé, de hosszabb távon szakmailag indokolt egy olyan architektúra kialakítása, amelyben minden kliens ugyanazon backend API-n keresztül kommunikál. Ebben a modellben a validáció, a hitelesítés, a jogosultságkezelés, a tranzakciókezelés és az üzleti logika központilag, a szerveroldalon helyezkedne el. Ez csökkentené a duplikációt, egységesítené a működést, és biztonságosabb, könnyebben fenntartható rendszert eredményezne.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|p{3cm}|p{3.8cm}|p{3.8cm}|p{3.2cm}|}
+		\hline
+		\textbf{Szempont} & \textbf{Jelenlegi megoldás} & \textbf{Kockázat / következmény} & \textbf{Kívánatos továbbfejlesztés} \\ \hline
+		
+		API-egységesítés &
+		Android API-t használ, desktop közvetlen DB-t &
+		Nincs egységes felület, nehézkes bővítés &
+		Minden kliens közös backend API-t használjon \\ \hline
+		
+		Üzleti logika &
+		Kliens és backend között megosztva &
+		Duplikáció, eltérő működés kockázata &
+		Logika központosítása szerveroldalon \\ \hline
+		
+		Hitelesítés, jogosultság &
+		Nem centralizált, desktop DB-t ér el &
+		Gyenge kontroll, nehéz audit &
+		Központi auth és jogosultságkezelés \\ \hline
+		
+		Karbantarthatóság &
+		Desktop DB-sémától és SQL-től függ &
+		Sémaváltásnál nagy módosítási igény &
+		DB elrejtése szolgáltatási réteg mögé \\ \hline
+		
+		Bővíthetőség &
+		Kétféle adatkezelési modell &
+		Új kliens fejlesztése költségesebb &
+		Egységes API és közös szerződés \\ \hline
+		
+		Biztonság &
+		Közvetlen DB-hozzáférés (demo) &
+		Nagyobb támadási felület élesben &
+		Csak backend-en keresztüli elérés \\ \hline
+		
+	\end{tabular}
+	\caption{Az eltérő adat-hozzáférési modell következményei és fejlesztési irányok}
+	\label{tab:adat_hozzaferesi_kockazatok}
+\end{table}
+
+\section{Az adatbázis felépítése}
+
+Ebben az alfejezetben az adatbázis fő entitásait, kapcsolatait és integritási szabályait mutatom be. A főbb táblákat, azok szerepét és a táblák közötti kapcsolatokat ismertetem. Az adatbázis tervezése során törekedtem az adatredundancia csökkentésére \cite{foundations_db,db_theory}. Ennek érdekében úgy alakítottam ki a struktúrát, hogy az információk lehetőség szerint csak egy helyen kerüljenek tárolásra. Az ábrát PlantUML szoftver segítségével készítettem.
+
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=1.1\textwidth]{database.png}
+	\caption{Az adatbázis felépítése}
+	\label{img_database_structure}
+\end{figure}
+
+\section{Adatbázis logikai felépítése}
+
+Az adatbázis több, egymással kapcsolatban álló táblából épül fel, amelyek a rendszer különböző funkcióit támogatják:
+
+\begin{itemize}
+	\item \textbf{users}: A rendszer felhasználóinak adatait tárolja (felhasználónév, e-mail-cím, jelszó). Az \texttt{id} mező automatikusan generált egyedi azonosító. A jelszavak hash-elt formában kerülnek tárolásra. A bejelentkezés és a profiladatok kezelése ehhez a táblához kapcsolódik.
+	
+	\item \textbf{books}: A rendszerben elérhető könyvek adatait tartalmazza, például a címet, szerzőt, kategóriát és leírást. A keresési funkciók ezt a táblát használják.
+	
+	\item \textbf{library}: A könyvtárak alapadatait tárolja, mint a név és az elhelyezkedés.
+	
+	\item \textbf{library\_stock}: Kapcsolótábla a \textbf{library} és \textbf{books} között. Nyilvántartja, hogy egy adott könyv mely könyvtárban és milyen mennyiségben érhető el.
+	
+	\item \textbf{on\_lease}: Kapcsolótábla a \textbf{users}, \textbf{books} és \textbf{library} között. A kölcsönzések adatait tárolja, beleértve a kölcsönzés és visszaadás időpontját.
+	
+	\item \textbf{topics}: A felhasználók által létrehozott, könyvekhez kapcsolódó bejegyzéseket tartalmazza, amelyek lehetővé teszik a vélemények és értékelések megosztását.
+	
+	\item \textbf{comments}: A bejegyzésekhez tartozó hozzászólásokat tárolja, ezzel támogatva a felhasználók közötti interakciót.
+	
+	\item \textbf{admins}: A könyvtári dolgozók adatait tartalmazza, akik a rendszer adminisztratív funkcióit kezelik.
+	
+	\item \textbf{events}: A könyvtárak által szervezett eseményeket tárolja. Az események egy adott könyvtárhoz és adminisztrátorhoz kapcsolódnak.
+\end{itemize}
+
+\subsection{Táblák kapcsolata}
+
+A „users” tábla több más táblával is kapcsolatban áll. Az egyik ilyen kapcsolat a „topics” táblával van, ahol a \texttt{user\_id} mint külső kulcs jelenik meg. Ennek segítségével meghatározható, hogy melyik felhasználó hozta létre az adott bejegyzést. Hasonló módon a „comments” tábla is tartalmazza a \texttt{user\_id} mezőt, amely azt jelöli, hogy melyik felhasználó írta az adott hozzászólást.
+
+Továbbá a „users” tábla kapcsolatban áll az „on\_lease” táblával is, ahol szintén a \texttt{user\_id} szerepel külső kulcsként. Ez a kapcsolat teszi lehetővé annak nyomon követését, hogy melyik felhasználó melyik könyvet kölcsönözte ki.
+
+A „books” tábla szintén több kapcsolattal rendelkezik. Kapcsolódik a „topics” táblához a \texttt{book\_id} mezőn keresztül, amely meghatározza, hogy egy adott bejegyzés mely könyvhöz tartozik. Emellett a „library\_stock” tábla is tartalmazza a \texttt{book\_id} mezőt, amely segítségével nyilvántartható, hogy az adott könyv mely könyvtárakban érhető el. A „books” tábla továbbá kapcsolatban áll az „on\_lease” táblával is, amely lehetővé teszi a kölcsönzések nyilvántartását.
+
+A „library” tábla szintén központi szerepet tölt be az adatbázisban. Kapcsolódik a „library\_stock” táblához a \texttt{library\_id} mezőn keresztül, amely azt határozza meg, hogy egy adott könyv mely könyvtárhoz tartozik. Emellett az „on\_lease” tábla is tartalmazza a \texttt{library\_id} mezőt, így meghatározható, hogy a kölcsönzés melyik könyvtárból történt.
+
+Az „admins” tábla a „library” táblához kapcsolódik a \texttt{library\_id} mező segítségével, amely megadja, hogy az adott adminisztrátor mely könyvtárhoz tartozik. Az „events” tábla pedig két irányból is kapcsolódik: egyrészt a \texttt{library\_id} mezőn keresztül a „library” táblához, másrészt az \texttt{admin\_id} mezőn keresztül az „admins” táblához. Ennek köszönhetően nyomon követhető, hogy mely könyvtárban és mely adminisztrátor által került létrehozásra az adott esemény.
+
+A „comments” tábla a „topics” táblához kapcsolódik a \texttt{topic\_id} mezőn keresztül, amely meghatározza, hogy egy adott hozzászólás mely bejegyzéshez tartozik. Ez biztosítja a bejegyzések és a hozzászólások közötti kapcsolatot.
+
+\subsection{Integritási szabályok és adatkonzisztencia}
+
+Az adatbázis-tervben a táblák közötti kapcsolatokat idegen kulcs megszorítások rögzítik. A kapcsolatok biztosítják, hogy a rendszerben csak létező entitások között jöhessen létre kapcsolat. Ennek megfelelően a \texttt{topics} tábla a \texttt{users} és \texttt{books} táblákhoz, a \texttt{comments} tábla a \texttt{topics} és \texttt{users} táblákhoz, az \texttt{events} tábla az \texttt{admins} és \texttt{library} táblákhoz, a \texttt{library\_stock} tábla a \texttt{books} és \texttt{library} táblákhoz, míg az \texttt{on\_lease} tábla a \texttt{users}, \texttt{books} és \texttt{library} táblákhoz kapcsolódik.
+
+A megvalósításban az idegen kulcsoknál ON DELETE RESTRICT és ON UPDATE RESTRICT szabályok érvényesülnek. Ez azt jelenti, hogy egy rekord nem törölhető és nem módosítható olyan esetben, ha más tábla még hivatkozik rá. Ennek köszönhetően elkerülhető az árva rekordok kialakulása, és biztosítható a hivatkozási integritás.
+
+A rendszerben kaszkád törlés nincs alkalmazva, ezért az összetett törlési műveleteket az alkalmazáslogika kezeli. Erre példa a bejegyzések törlése, ahol a rendszer először a kapcsolódó kommenteket távolítja el, majd ezt követően törli magát a bejegyzést. Hasonlóan, a kölcsönzés során a készlet csökkentése és a kölcsönzési rekord létrehozása tranzakción belül történik \cite{redbook}, ami hozzájárul az adatok konzisztens kezeléséhez.
+
+Az adatbázis működésében kiemelt szerepe van az elsődleges kulcsoknak és a kapcsolati mezőknek, mivel ezek támogatják a táblák közötti összekapcsolást és a lekérdezések hatékony végrehajtását. A tervezés során ezért fontos szempont volt, hogy a kapcsolatok ne csak logikailag, hanem megszorításokkal is egyértelműen definiáltak legyenek.
+
+\subsection{A rendszer komplexitásának és a tervezési döntéseknek az indoklása}
+
+Az eltérő adat-hozzáférési modell részletes indoklását és következményeit a \autoref{subsec:adat-hozzaferesi-modell} és \autoref{subsec:architekturali-kompromisszum} alfejezetek tárgyalják; itt ezek csak a rendszer komplexitásának összefüggésében jelennek meg.
+
+A fejlesztett rendszer nehézsége nem pusztán egy grafikus felület kialakításából adódott, hanem abból, hogy több eltérő technológiájú és eltérő szerepű komponens összehangolt működését kellett megtervezni és megvalósítani. A rendszer Python asztali kliensből, Android kliensből, PHP backendből és MySQL adatbázisból áll; a fejlesztési nehézséget ezek integrációja, a tranzakciókezelés és a jogosultsági szabályok összehangolása adta.
+
+A komplexitás egyik konkrét példája a \textbf{tranzakciókezelt kölcsönzési folyamat}. Egy könyv kikölcsönzése nem egyetlen adatbázisműveletet jelent, hanem több, egymástól függő lépés összehangolt végrehajtását: a rendszernek ellenőriznie kell az adott könyvtár készletét, zárolnia kell az érintett rekordot, csökkentenie kell a rendelkezésre álló példányszámot, majd létre kell hoznia a kölcsönzési rekordot az \texttt{on\_lease} táblában. Ezeket a lépéseket tranzakción belül kellett kezelni annak érdekében, hogy hiba vagy párhuzamos hozzáférés esetén se keletkezzen inkonzisztens állapot. Ez a működés technikailag és tervezésileg is túlmutat az alapvető adatlekérdezési és mentési műveleteken.
+
+A rendszer összetettségét növeli a \textbf{szerepköralapú jogosultsági modell} is. A megoldás két elkülönített szerepkört kezel: általános felhasználót és adminisztrátort. A két szerepkör nemcsak eltérő felületeket használ, hanem eltérő hitelesítési és műveleti szabályokkal is rendelkezik. A felhasználó regisztrálhat, kereshet, kölcsönözhet, véleményt írhat és csak a saját tartalmait törölheti. Ezzel szemben az adminisztrátor nem nyilvános regisztrációval jön létre, külön \texttt{admins} táblában szerepel, és csak a saját könyvtárához kapcsolódó adminisztratív műveleteket hajthatja végre. Ez azt jelenti, hogy a rendszerben nem elegendő pusztán a felhasználó azonosítása, hanem minden kritikus műveletnél ellenőrizni kell a szerepkört és a műveleti jogosultságot is.
+
+További nehézséget jelentett, hogy a rendszer \textbf{két különböző kliensalkalmazást} tartalmaz. Az asztali kliens Python nyelven, a mobil kliens Java nyelven készült, így ugyanazt az üzleti problémát két eltérő technológiai környezetben kellett megoldani. A két kliens funkcionalitásának tartalmilag azonosnak kellett maradnia, miközben a technikai megvalósításuk eltérő. Ez önmagában is jelentős tervezési feladat, mert biztosítani kellett, hogy például a bejelentkezés, a könyvkeresés, a kölcsönzés vagy az adminisztratív műveletek logikája mindkét platformon következetesen működjön.
+
+ A végső ajánlási lista a két módszer súlyozott összevonásával, valamint kiegészítő szempontokkal, például készlet- és népszerűségi adatok figyelembevételével jön létre. Az ajánlórendszer algoritmikus adatfeldolgozást igényel, mivel tartalmi jellemzőkből és felhasználói interakciókból számít rangsorolt ajánlási pontszámot.
+
+A rendszer komplexitását a tranzakciókezelt kölcsönzés, a szerepköralapú jogosultságkezelés, a két kliensplatform és a hibrid ajánlórendszer együttesen támasztja alá. A megvalósítás során több, egymással együttműködő komponens összehangolása történt meg, amely magában foglalja a tranzakciókezelt kölcsönzési folyamatot, a szerepköralapú jogosultságkezelést, a két különböző kliensplatform (asztali és mobil) párhuzamos támogatását, valamint az eltérő adat-hozzáférési modellek kezelését. Emellett a rendszer egy hibrid ajánlórendszert is alkalmaz, amely tartalomalapú és együttműködésen alapuló módszereket kombinál. Ezek a megoldások együttesen igazolják, hogy a rendszer nem tekinthető egyszerű adatkezelő alkalmazásnak, hanem egy többkomponensű, összetett szoftverrendszernek.
+
+\section{Tervezési döntések és üzleti szabályok összefoglalása}
+
+A rendszer tervezése során több olyan architekturális döntés és üzleti szabály került meghatározásra, amelyek a dolgozat különböző részeiben jelennek meg. Ezek a szabályok részben a rendszer működését írják le, részben pedig a fejlesztés során hozott tudatos kompromisszumokat és tervezési megfontolásokat tükrözik.
+
+Az áttekinthetőség érdekében a fő tervezési döntéseket, üzleti szabályokat, megvalósítási helyeket és kapcsolódó teszteket egy összefoglaló táblázat foglalja össze. Ez az alfejezet a legfontosabb döntések és szabályok visszakövethetőségét segíti azáltal, hogy megmutatja azok indoklását, megvalósítási helyét és tesztelését.
+
+Az itt összefoglalt architekturális döntések részletes szakmai indoklása korábban, a \ref{subsec:adat-hozzaferesi-modell} és \ref{subsec:architekturali-kompromisszum} alfejezetekben kerültek bemutatásra.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|p{3.4cm}|p{4.4cm}|p{2.8cm}|p{2.4cm}|}
+		\hline
+		\textbf{Döntés / szabály} & \textbf{Indoklás} & \textbf{Megvalósítás} & \textbf{Tesztelés} \\ \hline
+		
+		Eltérő adat-hozzáférés (desktop DB, mobil backend) &
+		Gyors prototípus, mobilon biztonságosabb működés &
+		Architektúra (2. fejezet) &
+		Integrációs tesztek \\ \hline
+		
+		Desktop közvetlen DB-kapcsolat &
+		Gyorsabb fejlesztés, egyszerű GUI &
+		Python kliens &
+		T5, T6 \\ \hline
+		
+		Android backend használat &
+		Biztonságos adatkezelés, validáció &
+		PHP backend + Android &
+		PHP, Android tesztek \\ \hline
+		
+		Felhasználónév és e-mail egyedi &
+		Duplikáció elkerülése &
+		Regisztrációs logika &
+		T1, T2 \\ \hline
+		
+		Kölcsönzés csak készlet esetén &
+		Inkonzisztencia elkerülése &
+		BookModel / backend &
+		T5, T6 \\ \hline
+		
+		Tranzakciókezelt kölcsönzés &
+		Konzisztens végrehajtás &
+		DB műveletek &
+		Python, PHP integráció \\ \hline
+		
+		Szerepköralapú jogosultság &
+		Funkciók kontrollja &
+		Auth + admin logika &
+		A1--A5 \\ \hline
+		
+		Törlés korlátozása (saját tartalom) &
+		Jogosulatlan törlés ellen &
+		Topic, Comment modellek &
+		T7--T10 \\ \hline
+		
+		Admin külön entitás &
+		Központi jogosultságkezelés &
+		admins tábla &
+		A5 \\ \hline
+		
+		Jelszavak hash-elése (bcrypt) &
+		Biztonságos hitelesítés &
+		Login, regisztráció &
+		T3, T4 \\ \hline
+		
+		Hibrid ajánlórendszer &
+		Tartalom + viselkedés kombináció &
+		Ajánló modul &
+		R1, R2 \\ \hline
+		
+	\end{tabular}
+	\caption{Fő tervezési döntések és üzleti szabályok}
+	\label{tab:tervezesi_dontesek}
+\end{table}
+
+Az összefoglaló táblázat célja annak bemutatása, hogy a rendszer működését meghatározó szabályok és döntések nem elszigetelten jelennek meg, hanem több rétegben – a tervezés, a megvalósítás és a tesztelés szintjén – is következetesen érvényesülnek. Ez a megközelítés segíti a rendszer viselkedésének egységes értelmezését, és áttekinthetőbbé teszi a későbbi módosításokat.
+
+A rendszer működését meghatározó főbb üzleti szabályok összefoglalását a \ref{tab:tervezesi_dontesek}. táblázat is tartalmazza, míg az alábbi felsorolás részletesen ismerteti az egyes szabályokat.
+	
+\chapter{Megvalósítás}
+
+A dolgozat célja egy többplatformos könyvtárkezelő rendszer működő prototípusának tervezése és megvalósítása. A rendszer két kliensalkalmazást tartalmaz, amelyek funkcionálisan hasonló feladatokat támogatnak; az eltérő adat-hozzáférési megoldások részletes ismertetése a \ref{subsec:adat-hozzaferesi-modell} alfejezetben található.
+
+A rendszer célja a fő könyvtárkezelési funkciók több platformon történő demonstrálása volt, működő desktop és Android klienssel, valamint közös adatbázisra épülő adattárolással.
+
+A prototípus fő céljai a következők:
+\begin{itemize}
+	\item könyvek keresésének és adatainak megjelenítésének biztosítása,
+	\item a könyvek könyvtárankénti elérhetőségének kezelése,
+	\item a kölcsönzési folyamat támogatása készletellenőrzéssel,
+	\item felhasználói közösségi funkciók biztosítása (bejegyzések és hozzászólások),
+	\item események megjelenítése és adminisztratív kezelése,
+	\item a rendszer működésének bemutatása asztali és mobil környezetben.
+\end{itemize}
+
+\subsection{A fejlesztés fő technikai nehézségei és megoldásaik}
+
+A rendszer fejlesztése során több technikai probléma merült fel. Az alábbiakban öt konkrét nehézséget és azok megoldását emelem ki.
+
+\textbf{1. Tranzakciókezelt kölcsönzési folyamat} \\
+A kölcsönzés több egymásra épülő adatbázisműveletből áll: készletellenőrzés, készletcsökkentés és kölcsönzési rekord létrehozása. Párhuzamos hozzáférés esetén fennáll az inkonzisztens állapot kialakulásának veszélye. Ennek megoldására a műveletek tranzakción belül kerültek végrehajtásra, így hiba esetén a rendszer visszagörgeti a módosításokat.
+
+\textbf{2. Szerepköralapú jogosultságkezelés} \\
+A rendszer külön kezeli az általános felhasználói és az adminisztrátori szerepkört, eltérő műveleti jogosultságokkal. A kihívást az jelentette, hogy minden kritikus műveletnél ellenőrizni kell a jogosultságot és az adatokhoz való hozzáférést. A jogosultságellenőrzés nem csak felületi korlátozásként jelenik meg: a desktop kliensnél a modellréteg, a mobil kliensnél a backend végpontok is ellenőrzik a kritikus műveleteket.
+
+\textbf{3. Két különböző kliensplatform összehangolása} \\
+A rendszer egy Python alapú asztali és egy Java alapú Android klienst tartalmaz. A kihívás az volt, hogy a két eltérő technológiájú kliens azonos funkcionalitást biztosítson. Ennek megoldásaként törekedtem arra, hogy a fő üzleti szabályok mindkét platformon azonos elvek szerint jelenjenek meg.
+
+\textbf{4. Eltérő adat-hozzáférési modell kezelése} \\
+A rendszerben alkalmazott eltérő adat-hozzáférési modell részletes bemutatása a \ref{subsec:adat-hozzaferesi-modell} és \ref{subsec:architekturali-kompromisszum} alfejezetekben találhatóak.
+
+\textbf{5. Hibrid ajánlórendszer megvalósítása} \\
+Az ajánlórendszer nem egyszerű adatlekérdezés, hanem tartalomalapú és együttműködésen alapuló módszerek kombinációja. A kihívást az jelentette, hogy a két különböző megközelítést egységes pontszámmá kell alakítani. A megoldás során a rendszer súlyozott kombinációt alkalmaz, amelyet készlet- és népszerűségi tényezők egészítenek ki.
+
+
+\subsection{Hitelesítés és jogosultsági modell}
+
+A rendszer két elkülönített szerepkört kezel: \textbf{általános felhasználót} és \textbf{adminisztrátort}. A két szerepkör hitelesítése, létrehozása és jogosultságai eltérnek egymástól.
+
+Az általános felhasználó a rendszerben \textbf{önállóan regisztrálhat}. A regisztráció során megadja a szükséges adatait, például a felhasználónevét, e-mail-címét és jelszavát. Sikeres regisztráció után a rendszer a felhasználót a \texttt{users} táblában rögzíti, majd később \textbf{felhasználónév és jelszó} megadásával jelentkezhet be.
+
+Az adminisztrátor ezzel szemben \textbf{nem regisztrálhat nyilvánosan}. Az adminisztrátori fiókok \textbf{manuálisan, központilag kerülnek létrehozásra} az adatbázis \texttt{admins} táblájában. Az adminisztrátorhoz egy \textbf{admin kód} is tartozik, amelyet a rendszer üzemeltetője (fejlesztő) ad meg a fiók létrehozásakor.
+
+Az adminisztrátori bejelentkezés során a felhasználónév és jelszó mellett ezt az admin kódot is meg kell adni. A rendszer csak akkor engedélyezi a belépést, ha mindhárom adat helyes.
+
+Ez a megoldás csökkenti annak kockázatát, hogy adminisztrátori jogosultság \textbf{nyilvános regisztráción keresztül jogosulatlanul keletkezzen}; éles környezetben azonban központosított jogosultságkezelésre lenne szükség.
+
+A demonstrációs környezetben az admin kód kezelése manuális; ez egyszerű megoldás, de csak korlátozottan alkalmas valódi üzemeltetésre.
+
+A megvalósítás során az adminisztrátor külön entitásként jelenik meg az adatbázis \texttt{admins} táblájában, így az adminisztrátori jogosultság nem egy egyszerű felhasználói attribútum, hanem külön kezelt szerepkör.
+
+A szerepkörökhöz tartozó főbb műveletek:
+\begin{itemize}
+	\item \textbf{Általános felhasználó:} regisztráció, bejelentkezés, könyvkeresés, kölcsönzés, profilkezelés, bejegyzés és komment létrehozása, saját tartalmak törlése.
+	\item \textbf{Adminisztrátor:} adminisztrátori bejelentkezés, könyv- és eseménykezelés, valamint kölcsönzések áttekintése.
+\end{itemize}
+
+A jogosultsági modell fontos szabálya, hogy a felhasználó csak a saját közösségi tartalmait törölheti, míg az adminisztrátor csak a saját könyvtárához kapcsolódó adminisztratív műveleteket végezheti el. Ez az elkülönítés csökkenti a jogosulatlan hozzáférések és módosítások kockázatát.
+
+A rendszer célkitűzései a következők voltak:
+\begin{itemize}
+	\item a könyvtári állományok egységes kezelése több könyvtár adataira kiterjedően,
+	\item a könyvkeresés és az elérhetőségi információk gyors megjelenítése,
+	\item a kölcsönzési folyamat támogatása és a készletváltozások konzisztens kezelése,
+	\item a felhasználói közösségi funkciók biztosítása vélemények és hozzászólások formájában,
+	\item a könyvtári események kezelésének támogatása,
+	\item a rendszer több platformon történő használhatóságának biztosítása.
+\end{itemize}
+
+\subsection{A mobil kliens és a backend hitelesítési modelljének korlátai}
+
+A mobil kliens és a backend közötti hitelesítési modell hiányosságai részben abból az architekturális helyzetből következnek, amelyet a \ref{subsec:adat-hozzaferesi-modell} alfejezet ismertet.
+
+A mobil kliens és a PHP backend közötti kommunikáció jelenlegi implementációja egyszerű, prototípus-jellegű hitelesítési megoldást alkalmaz. A kliens a műveletek végrehajtásához szükséges paraméterek között a felhasználó azonosítóját (\texttt{user\_id}) is továbbítja, és a backend ezen azonosító alapján végzi el a jogosultságellenőrzést.
+
+A rendszer nem alkalmaz egységes, szerveroldalon kezelt session- vagy tokenalapú hitelesítést. Ennek következtében a backend a felhasználó azonosítását nem egy önálló hitelesítési kontextus alapján végzi, hanem a kliens által küldött adatok felhasználásával.
+
+A hozzászólás törlésének folyamata ezt a működést egyértelműen szemlélteti. A kliens a \texttt{comment\_id} mellett a \texttt{user\_id} értéket is elküldi a szervernek, a backend pedig ellenőrzi, hogy a megadott felhasználó azonos-e a hozzászólás szerzőjével. Az ellenőrzés tehát szerveroldalon történik, azonban az azonosítás alapja a kliens kérésében szereplő adat.
+
+Ez a megoldás funkcionálisan megfelelő, ugyanakkor architekturális korlátot jelent. A kliens által továbbított \texttt{user\_id} nem tekinthető önmagában megbízható hitelesítési bizonyítéknak, mivel nem kapcsolódik szerver által kiadott és ellenőrzött hitelesítési mechanizmushoz.
+
+Egy korszerűbb megközelítésben a felhasználó azonosítása minden kérés esetén szerveroldalon történne, például session vagy token segítségével. Ebben az esetben a backend a felhasználó azonosítóját nem a kérés bemenetéből, hanem a hitelesítési kontextusból határozná meg, ami erősebb biztonsági és architekturális garanciákat biztosít \cite{owasp_auth}.
+
+A jelenlegi megoldás a prototípus céljainak megfelel, azonban a rendszer továbbfejlesztése során indokolt az egységes, szerveroldali hitelesítési mechanizmus bevezetése.
+
+\section{A Python alkalmazás felépítése}
+
+\subsection{Modulfelelősségek és kódszervezés}
+
+Az alkalmazás moduláris felépítése során törekedtem a felelősségek egyértelmű szétválasztására. A megjelenítési réteg (views) kizárólag a felhasználói felület kezeléséért és az interakciók feldolgozásáért felel. Az adatkezelési műveletek a modellekben kerültek megvalósításra, ahol az SQL-lekérdezések és az adatbázis-műveletek találhatók. A vezérlési logika a felhasználói műveletek és az adatkezelés közötti kapcsolatot biztosítja.
+
+A rétegek szétválasztásának célja az volt, hogy az egyes komponensek felelőssége világosan elkülönüljön. A \textbf{view} réteg feladata a grafikus elemek megjelenítése, az űrlapok kezelése, a gombnyomások és más felhasználói események feldolgozása, valamint a visszajelzések megjelenítése. Ezzel szemben a \textbf{controller} réteg a felhasználói műveletekből üzleti szintű műveleteket képez, meghívja a megfelelő modellfüggvényeket, és gondoskodik arról, hogy a felület a megfelelő állapotba kerüljön. A \textbf{model} réteg felel az adatok lekérdezéséért, módosításáért és a perzisztens adattárolás kezeléséért.
+
+Ez a felépítés csökkenti a kóduplikációt és javítja a karbantarthatóságot. Például a hitelesítési logika módosítása a vezérlő- és modellrétegben elvégezhető úgy, hogy közben a nézetek felépítéséhez ne kelljen hozzányúlni. Hasonló módon az adatbázis-műveletek módosítása sem követeli meg a grafikus felület átírását, amennyiben a modellek nyilvános interfésze változatlan marad.
+
+A moduláris szervezés másik előnye az, hogy az üzleti szabályok nem szóródnak szét tetszőlegesen a felületi kódban. Például a regisztráció során az egyediségellenőrzés, a jelszó hash-elése vagy a kölcsönzéshez tartozó készletellenőrzés nem a gombkezelő eseményekben jelenik meg, hanem elkülönített logikai egységekben. Ez nemcsak a kód minőségét javítja, hanem a tesztelést is egyszerűbbé teszi.
+
+\subsection{Általános felhasználó}
+
+A rendszer struktúrája három fő rétegre bontható: megjelenítési réteg, alkalmazáslogikai réteg és adatkezelési réteg. A megjelenítési réteg Python nyelven, a CustomTkinter könyvtár alkalmazásával került kialakításra, amely biztosítja a grafikus felhasználói felület megjelenítését, valamint a felhasználói interakciók kezelését. A felület kialakításában a Pillow\footnote{A Pillow a Python Imaging Library (PIL) továbbfejlesztett változata, amely képfeldolgozási és képmanipulációs műveletek széles körét támogatja.} könyvtár is szerepet kap a képek feldolgozásához és megjelenítéséhez.
+
+Az általános felhasználói nézetek olyan funkciókat biztosítanak, mint a regisztráció, a bejelentkezés, a könyvkeresés, a könyvrészletek megjelenítése, a kölcsönzés kezdeményezése, a profiladatok megtekintése, valamint a közösségi funkciók használata. A felhasználói felület minden esetben csak a szükséges bemeneteket gyűjti össze, alapvető ellenőrzéseket végez, majd a tényleges műveletet a vezérlőrétegnek adja át.
+
+Az alkalmazáslogikai réteg felel a program működésének vezérléséért, beleértve a felhasználói műveletek feldolgozását, az egyes nézetek közötti navigációt, valamint az adatok kezelésének koordinálását. A rendszer moduláris felépítésű, ahol a különböző funkciók elkülönített modellek és nézetek formájában valósulnak meg.
+
+Az adatkezelési réteg biztosítja az adatbázissal való kommunikációt. Az alkalmazás SQL-lekérdezések segítségével végzi az adatok lekérését és módosítását. A felhasználói adatok biztonságos tárolása érdekében\footnote{A bcrypt egy adaptív, sózást alkalmazó hash függvény, amelyet kifejezetten jelszavak biztonságos tárolására terveztek.} a jelszavak bcrypt alapú hash-elt formában kerülnek mentésre.
+
+A felhasználói működés egyik fontos tervezési elve az volt, hogy a rendszer a felhasználó számára egységesnek tűnjön akkor is, ha a háttérben több különálló modul működik együtt. A felhasználó például a kölcsönzés során egyetlen műveletet érzékel, miközben a háttérben készletellenőrzés, tranzakciókezelés és rekordlétrehozás történik. Hasonlóan, egy bejegyzés törlése egyszerű felhasználói műveletnek tűnik, de a háttérben jogosultságellenőrzés is végbemegy.
+
+A felhasználói nézet részeként ajánlási lista is megjelenik; ennek előállítását a rendszer a könyvek tartalmi hasonlósága és a felhasználói interakciókból számolt pontszámok alapján végzi. A bemutatott implementációban a hibakezelés kivételkezelésen alapul, azonban a demonstrációs környezetben több helyen egyszerű konzolos hibajelzés (\texttt{print}) szerepel, ami tudatosan vállalt prototípus-korlát, és éles környezetben strukturált naplózással kiváltandó.
+
+\subsection{Admin}
+
+Az alkalmazás adminisztrátori felülete a felhasználói felülettől eltérő jogosultságokkal és funkcionalitással rendelkezik. Míg a hagyományos felhasználók elsősorban könyvek keresésére, kölcsönzésére, valamint közösségi funkciók használatára jogosultak, addig az adminisztrátorok a rendszer tartalmának kezeléséért felelősek.
+
+Az adminisztrátori nézet lehetőséget biztosít könyvek hozzáadására, módosítására és készletének kezelésére, továbbá események létrehozására, szerkesztésére és törlésére. Ennek köszönhetően az admin felhasználók aktívan alakíthatják a könyvtár állományát és a megjelenített programokat.
+
+Az adminisztrátori működés során különösen fontos volt a jogosultságok pontos elkülönítése. A rendszer nem csupán azt ellenőrzi, hogy egy felhasználó adminisztrátorként van-e bejelentkezve, hanem azt is, hogy az adott adminisztrátor a saját könyvtárához tartozó adatokat módosítja-e. Ez a korlátozás az adminisztratív műveletek során is megjelenik, például könyvek módosításánál vagy események kezelésénél.
+
+Az admin felület így nem egyszerűen egy kibővített menürendszer, hanem külön üzleti szabályokkal rendelkező működési környezet. A jogosultságkezeléshez kapcsolódó ellenőrzések részben a vezérlőlogikában, részben a modellrétegben jelennek meg, hogy hibás vagy rosszindulatú felhasználói művelet esetén se legyen elegendő pusztán a felületi korlátozás.
+
+\subsection{Modulok}
+
+Az alkalmazás moduláris felépítésű, amelyben a különböző funkciók elkülönített Python-modulok formájában valósulnak meg. A modulok külön fájlokba szervezve találhatók, ami elősegíti a kód átláthatóságát és karbantarthatóságát.
+
+A megjelenítési réteg a \texttt{views} mappában helyezkedik el, ahol az egyes felhasználói felületek külön osztályokként vannak implementálva, például \texttt{HomeView} és \texttt{ProfileView}. Ezek felelősek a grafikus elemek megjelenítéséért és a felhasználói interakciók kezeléséért.
+
+Az adatkezelési réteg a \texttt{model} mappában található, ahol külön modulok biztosítják az adatbázissal való kommunikációt, például \texttt{UserModel}, \texttt{LibraryModel} és \texttt{BookModel}. Ezek a modulok SQL-lekérdezések segítségével végzik az adatok lekérését és módosítását.
+
+A vezérlési logika önálló komponensekben jelenik meg, például hitelesítési vagy navigációs feladatokat ellátó kontrollerekben. Ezek közvetítik a view és a model közötti kapcsolatot. A nézetek nem tartalmaznak közvetlen SQL-kódot, és a modellek sem felelnek a felületi elemek manipulálásáért. Ez a szétválasztás tudatos tervezési döntés volt.
+
+
+\subsection{Adatbázissal való kapcsolat}
+
+Az adatbázissal való kapcsolat kialakítása Python nyelven, a \textit{mysql.connector} könyvtár segítségével történik, amely lehetővé teszi a program és az adatbázis közötti közvetlen kommunikációt. A kapcsolat létrehozása a \texttt{db.py} modulban valósul meg, ahol egy külön függvény, a \texttt{get\_connection} felel az adatbázishoz való csatlakozásért.
+
+A kapcsolat konfigurálása során a szükséges paraméterek -- például a hosztnév, a felhasználónév, a jelszó és az adatbázis neve -- nem közvetlenül a forráskódban rögzítve, hanem környezeti változókból kerülnek beolvasásra. Ez a megoldás kedvezőbb biztonsági és üzemeltetési szempontból, mert a konfiguráció elkülönül az alkalmazáslogikától, és a fejlesztői, teszt- vagy éles környezet között egyszerűbben változtatható.
+
+A dolgozatban bemutatott \texttt{localhost} alapértelmezett érték és az egyszerű konfigurációs minta a fejlesztői demonstrációs környezet reprodukálását szolgálja. A lokális fejlesztés során használt egyszerűbb beállítások nem tekintendők éles üzemeltetési ajánlásnak. A tényleges alkalmazáslogika szempontjából a lényeg az, hogy a kapcsolat paraméterezhető módon jön létre, és a hibakezelés kivételkezelésre épül. A bemutatott kódrészletekben a hibajelzés több helyen konzolos kiírásra épül; ez
+demonstrációs környezetben elfogadható korlát, éles környezetben azonban strukturált naplózással kell kiváltani.
+
+A kapcsolat létrehozásakor az automatikus mentés (\textit{autocommit}) kikapcsolásra került, így az adatbázisműveletek végrehajtása után a módosításokat explicit módon kell véglegesíteni. Ez különösen fontos azoknál a műveleteknél, ahol több, egymással összefüggő adatbázislépésnek együtt kell sikeresen lefutnia.
+
+A \texttt{get\_connection} függvény siker esetén visszaadja az adatbázis-kapcsolati objektumot, amelyet a modellek használnak az SQL-lekérdezések végrehajtásához. Sikertelen kapcsolódás esetén a függvény hibát jelez; a hívó oldalon ezt minden
+adatbázisművelet előtt ellenőrizni kell, hogy ne keletkezzen kezeletlen futási hiba.
+
+A modellek egységes adatbázis-kapcsolati függvényt használnak, ami egyszerűbbé teszi a konfigurációkezelést és a tranzakciókezelés központosítását.
+
+\Needspace{23\baselineskip}
+\captionof{lstlisting}{Adatbázis-kapcsolat létrehozása Pythonban}	
+\begin{lstlisting}
+	def get_connection():
+		try:
+			connection = mysql.connector.connect(
+				host=os.getenv("DB_HOST", "localhost"),
+				user=os.getenv("DB_USER", "root"),
+				password=os.getenv("DB_PASSWORD", ""),
+				database=os.getenv("DB_NAME", "libraries"),
+				autocommit=False,
+			)
+			return connection
+		except Error as e:
+			print(f"Adatbázis kapcsolódási hiba: {e}")
+			return None
+\end{lstlisting}
+
+
+\subsection{Hibakezelés és kivételkezelés}
+
+A bemutatott kódrészletek kivételkezelést alkalmaznak, de a hibakezelés több helyen még általános és print-alapú. Az adatbázis-műveletek \texttt{try--except} blokkokban kerülnek végrehajtásra, ahol hiba esetén a rendszer visszagörgeti a tranzakciót, és hibajelzést ad.
+
+A hibakezelés egyik célja az volt, hogy a rendszer ne kerüljön inkonzisztens állapotba. Ennek különösen nagy jelentősége van a többlépéses adatbázis-műveletek esetén, például kölcsönzéskor vagy összetett törlési műveleteknél. Ilyenkor nem elegendő a hiba jelzése; biztosítani kell azt is, hogy a részben végrehajtott műveletek ne hagyjanak hátra sérült vagy ellentmondásos adatállapotot.
+
+A demonstrációs környezetben a hibák jelzése több helyen egyszerű \texttt{print} utasítással történik, ami fejlesztési és tesztelési célokra megfelelő. Ugyanakkor éles rendszerben célszerű lenne egységes naplózási mechanizmust alkalmazni, például log szintekkel, hibakódokkal és naplófájlokkal. Ez különösen több komponens együttműködése esetén fontos, mivel a hibák okának feltárása csak így végezhető átlátható módon.
+
+A kivételkezelés másik fontos szerepe, hogy a felhasználó felé kontrollált hibaviselkedést biztosítson. A felhasználói felület célja, hogy a technikai hibarészletek helyett felhasználói szintű üzeneteket jelenítsen meg; például készlethiány esetén a rendszer nem SQL-hibát, hanem kölcsönzési hibaüzenetet ad. Ennek megfelelően a belső hibák és a felhasználói visszajelzések elkülönítetten kezelendők.
+
+\section{Kritikus üzleti folyamatok megvalósítása}
+
+Ebben az alfejezetben a rendszer azon működési folyamatait mutatom be, amelyek nem egyszerű adatbeviteli vagy megjelenítési műveletek, hanem több komponens együttműködését, üzleti szabályok érvényesítését és konzisztens adatkezelést igényelnek. Ide tartozik a hitelesítés és regisztráció, a tranzakciókezelt kölcsönzés, valamint a jogosultságkezeléshez kapcsolódó kritikus műveletek.
+
+\subsection{Hitelesítés és regisztráció összefoglalva}
+
+A regisztráció és a bejelentkezés a rendszer alapvető belépési pontjai, ezért ezek megvalósítása során a helyes működésen túl a biztonsági és adatkonzisztencia-szempontok is hangsúlyosak voltak.
+
+A regisztráció során a felhasználó megadja a szükséges adatokat, például a felhasználónevet, az e-mail-címet és a jelszót. A felületi réteg elvégzi az alapvető formai ellenőrzéseket, például hogy minden kötelező mező ki van-e töltve, illetve hogy a jelszó megerősítése megfelelő-e. Ezt követően a vezérlőréteg továbbítja az adatokat a megfelelő modellnek, ahol megtörténik az egyediségellenőrzés és a jelszó hash-elt formában történő tárolása.
+
+A bejelentkezés során a rendszer a megadott hitelesítési adatokat összeveti az adatbázisban tárolt rekordokkal. A jelszó soha nem sima szövegként kerül összehasonlításra, hanem a hash ellenőrzésével történik az azonosítás. Sikeres hitelesítés esetén a rendszer betölti a felhasználóhoz tartozó adatokat és a megfelelő nézetre navigál.
+
+Az adminisztrátori hitelesítés ettől eltérő logikát követ. Itt a felhasználónév és jelszó mellett admin kód megadása is szükséges, és az adminisztrátorok külön táblában szerepelnek. Ennek célja, hogy az adminisztrátori jogosultság ne legyen egyszerű felhasználói attribútum, hanem külön kezelt és ellenőrzött szerepkörként jelenjen meg.
+
+A hitelesítés megvalósítása során fontos szempont volt, hogy a formai validáció, az üzleti szabályok és az adatbázis-hozzáférés elkülönülten jelenjen meg. A felület nem tartalmaz közvetlen jelszó-ellenőrzési vagy SQL-logikát, a modell pedig nem foglalkozik a felületi visszajelzésekkel. Ez a szétválasztás növeli a kód áttekinthetőségét és a későbbi bővíthetőséget.
+
+\subsection{Kölcsönzés tranzakcióval}
+
+A rendszer egyik legfontosabb és legösszetettebb üzleti folyamata a könyvkölcsönzés. Ez a művelet nem egyetlen adatbázis-lekérdezésből áll, hanem több egymásra épülő lépésből, amelyeket konzisztens módon kell végrehajtani.
+
+A kölcsönzés első lépése a kiválasztott könyv adott könyvtárhoz tartozó készletének ellenőrzése. A rendszer csak akkor engedélyezi a műveletet, ha legalább egy elérhető példány rendelkezésre áll. Ezt követően a művelet tranzakción belül folytatódik: a készlet csökkentése és a kölcsönzési rekord létrehozása csak együtt tekinthető sikeresnek. Ha bármelyik lépés hibát okoz, a tranzakció visszagörgetésre kerül.
+
+A tranzakciókezelés célja az, hogy több egyidejű hozzáférés vagy váratlan hiba esetén se alakuljon ki inkonzisztens adatállapot. Például nem fordulhat elő olyan helyzet, hogy a rendszer létrehoz egy kölcsönzési rekordot anélkül, hogy a készlet ténylegesen csökkenne, vagy éppen fordítva.
+
+\subsection{Jogosultságkezelés: saját tartalom törlése, admin műveletek}
+
+A rendszerben több olyan művelet van, amelyet nem elegendő technikailag végrehajtani; minden esetben ellenőrizni kell, hogy az adott felhasználó jogosult-e a kérdéses műveletre.
+
+A közösségi funkciók esetében ilyen kritikus művelet a saját tartalom törlése. A rendszer biztosítja, hogy egy felhasználó csak a saját bejegyzését vagy hozzászólását törölhesse. Ennek megvalósítása során a törlési kérés nem közvetlenül hajtódik végre, hanem a rendszer először ellenőrzi az adott rekord tulajdonosát. Ha a rekord nem a bejelentkezett felhasználóhoz tartozik, a törlés elutasításra kerül.
+
+Az adminisztratív műveleteknél a jogosultságkezelés még hangsúlyosabb. Nem elegendő az admin státusz megléte, hanem azt is ellenőrizni kell, hogy az adott adminisztrátor a saját könyvtárához kapcsolódó adatot módosítja-e. Így például egy adminisztrátor nem módosíthat más könyvtárhoz tartozó eseményt vagy könyvet.
+
+A jogosultságkezelés fontos elve az volt, hogy az ellenőrzések ne kizárólag a felületen történjenek. A felületi korlátozások önmagukban nem tekinthetők elegendő védelemnek, ezért a kritikus műveletek esetében a modell- vagy backendréteg is újraellenőrzi a feltételeket. Ez a megoldás csökkenti a jogosulatlan műveletek kockázatát, és jobban illeszkedik a biztonságos rendszertervezés elveihez.
+
+\section{Hibrid ajánlórendszer}
+
+A rendszerben egy hibrid ajánlórendszer került kialakításra, amely a felhasználók korábbi interakciói és a könyvek tartalmi jellemzői alapján rangsorolt könyvlistát állít elő. Az ajánlási mechanizmus két módszert ötvöz \cite{recsys_survey,ml_recsys_review,aggarwal_recsys}: a tartalomalapú szűrést (content-based filtering) és az együttműködésen alapuló szűrést (collaborative filtering). A rendszer a tartalomalapú és az együttműködésen alapuló pontszámokat kombinálja \cite{recsys_survey,ml_recsys_review,aggarwal_recsys}, hogy többféle felhasználói információt vegyen figyelembe.
+
+A tartalomalapú ajánlás során a rendszer a könyvek metaadatait, például a címét, szerzőjét, kategóriáját és leírását használja fel. Ezekből a mezőkből közös szöveges reprezentáció készül, amelyet a rendszer TF-IDF
+vektorizálással numerikus jellemzővektorrá alakít \cite{ir_book,text_mining_alt}. Ezt követően koszinusz hasonlóság segítségével meghatározható, hogy a felhasználó korábban kölcsönzött vagy értékelt könyveihez mely további könyvek hasonlítanak leginkább.
+
+Az együttműködésen alapuló ajánlás a felhasználók korábbi interakcióira épül. A rendszer figyelembe veszi a kölcsönzéseket, valamint a bejegyzésekhez kapcsolódó értékeléseket, és ezek alapján egy felhasználó-könyv mátrixot hoz létre. A mátrix segítségével kiszámítható a felhasználók közötti hasonlóság, majd a rendszer a hasonló érdeklődésű felhasználók viselkedése alapján ajánl új könyveket \cite{recsys_survey}.
+
+A végső ajánlási pontszám a két módszer súlyozott kombinációjával jön létre. A rendszer ezen felül figyelembe veszi a könyv aktuális elérhetőségét és népszerűségét is, így a rangsorolás során az aktuálisan elérhető és népszerűbb könyvek előnyt kaphatnak.
+
+Fontos hangsúlyozni, hogy a bemutatott ajánlórendszer elsődleges célja a hibrid ajánlási logika működő prototípusának megvalósítása és a rendszerbe történő integrálása volt. A dolgozat keretében az ajánlások minősége nem került formális, metrikákon alapuló kiértékelésre; nem történt precision, recall, MAP, NDCG vagy felhasználói elégedettségi mérés. Emiatt a rendszer jelen formájában nem tekinthető validált személyre szabó megoldásnak, hanem olyan működő prototípusnak, amely képes ajánlási lista előállítására, de annak hatékonysága csak további empirikus vizsgálatokkal lenne igazolható.
+
+\subsection{Tartalomalapú ajánlás}
+
+Az alábbi kódrészlet a tartalomalapú ajánlás működését mutatja be. A rendszer a könyvek címéből, szerzőjéből, kategóriájából és leírásából egy közös szöveges mezőt hoz létre, majd TF-IDF vektorizálással és koszinusz hasonlósággal számítja ki a könyvek közötti hasonlóságot. A kialakított ajánlórendszer nemcsak a könyvek tartalmi hasonlóságát, hanem a felhasználói interakciókat és a készletinformációt is felhasználja. Ez a megközelítés a felhasználói előzmények és a könyvek tartalmi jellemzői alapján rangsorolja a jelölt könyveket.
+
+\Needspace{23\baselineskip}
+\captionof{lstlisting}{Tartalomalapú ajánlási pontszámok számítása}
+\begin{lstlisting}
+	vectorizer = TfidfVectorizer(
+		ngram_range=(1, 2),
+		max_features=5000
+		)
+	
+	tfidf_matrix = vectorizer.fit_transform(df["content_text"])
+	
+	book_id_to_idx = {int(book_id): idx for idx, book_id in enumerate(df["id"].tolist())}
+	interacted_indices = [
+		book_id_to_idx[book_id]
+		for book_id in interacted_ids
+		if book_id in book_id_to_idx
+	]
+	
+	user_profile = np.asarray(
+		tfidf_matrix[interacted_indices].mean(axis=0)
+	).reshape(1, -1)
+	
+	similarities = cosine_similarity(user_profile, tfidf_matrix).flatten()
+	
+	for _, row in df.iterrows():
+		book_id = int(row["id"])
+		if book_id in interacted_ids:
+			continue
+		content_scores[book_id] = similarities[book_id_to_idx[book_id]]
+\end{lstlisting}
+
+A függvény először lekéri a felhasználó korábbi interakcióit, majd a könyvek szöveges jellemzőit TF-IDF segítségével vektortérbe helyezi. A korábbi interakciók alapján képzett reprezentáció segítségével a rendszer kiszámítja az egyes jelölt könyvekhez tartozó hasonlósági pontszámot. A tartalomalapú komponensben \cite{mmds} a felhasználói profil a korábbi felhasználói interakcióval érintett könyvek TF–IDF reprezentációinak átlagvektorából képződik. A jelölt könyvek pontszáma a felhasználói profil és az adott könyv szöveges reprezentációja közötti koszinusz hasonlóság. Azok a könyvek, amelyekkel a felhasználó már korábban interakcióba lépett, ebből a pontozási és rangsorolási szakaszból kizárásra kerülnek.
+A bemutatott kódrészlet a megvalósítás lényegi elemeit szemlélteti, a teljes rendszer ennél részletesebb kezelést és kiegészítő funkciókat is tartalmaz.
+
+
+
+\subsection{Együttműködésen alapuló ajánlás}
+
+Az alábbi részlet az együttműködésen alapuló ajánlás működését szemlélteti. A rendszer a felhasználók korábbi interakciói alapján felhasználó-könyv mátrixot épít fel, majd a felhasználók közötti hasonlóságot vizsgálja.
+
+\Needspace{23\baselineskip}
+\captionof{lstlisting}{Kollaboratív szűrésen alapuló ajánlási pontszámok számítása}
+\begin{lstlisting}
+	user_book_matrix = interactions.pivot_table(
+		index="user_id",
+		columns="book_id",
+		values="strength",
+		aggfunc="sum",
+		fill_value=0.0
+		)
+	
+	similarity_matrix = cosine_similarity(user_book_matrix)
+	similar_users = similarity_df[user_id].drop(labels=[user_id], errors="ignore")
+	similar_users = similar_users[similar_users > 0].sort_values(ascending=False)
+	
+	for other_user_id, sim_score in similar_users.items():
+		other_user_books = interactions[interactions["user_id"] == other_user_id]
+	
+		for _, row in other_user_books.iterrows():
+			book_id = int(row["book_id"])
+			if book_id in user_seen_books:
+				continue
+			collaborative_scores[book_id] = (
+				collaborative_scores.get(book_id, 0.0) + sim_score * float(row["strength"])
+			)
+\end{lstlisting}
+
+A collaborative filtering \cite{matrix_factorization,neural_cf} során a rendszer a felhasználók könyvekkel kapcsolatos interakcióiból mátrixot hoz létre. Ebben az egyes sorok a felhasználókat, az oszlopok pedig a könyveket reprezentálják. A koszinusz hasonlóság segítségével meghatározható, hogy mely felhasználók viselkedése hasonlít egymásra, majd a hasonló felhasználók által preferált könyvek kerülnek ajánlásra. Az együttműködésen alapuló komponensben a rendszer csak a pozitív hasonlósággal rendelkező felhasználókat veszi figyelembe. Az egyes jelölt könyvek pontszáma a hasonló felhasználók interakciós erősségeinek és a köztük mért hasonlóságoknak a súlyozott összege. Az így kapott pontszámokat a rendszer később normalizálja, hogy azok összevonhatók legyenek a tartalomalapú komponens eredményével.
+A bemutatott kódrészlet a megvalósítás lényegi elemeit szemlélteti, a teljes rendszer ennél részletesebb kezelést és kiegészítő funkciókat is tartalmaz.
+
+\subsection{A hibrid ajánlás végső pontszámának kiszámítása}
+
+Az alábbi függvény mutatja be, hogyan kerülnek összevonásra a tartalomalapú és az együttműködésen alapuló ajánlási pontszámok.
+
+\Needspace{18\baselineskip}
+\captionof{lstlisting}{Kollaboratív és tartalomalapú pontszámok kombinálása}
+\begin{lstlisting}
+	score = (
+		0.6 * collab.get(book_id, 0.0) +
+		0.4 * content.get(book_id, 0.0) +
+		min(int(book.get("quantity") or 0), 10) / 100 +
+		min(int(book.get("popularity") or 0), 20) / 200
+	)
+	
+	scored.append({"id": book_id, "_score": score, **book})
+	scored.sort(key=lambda b: b["_score"], reverse=True)
+	recommendations = scored[:limit]
+\end{lstlisting}
+
+A végső ajánlási pontszám a két módszer súlyozott összegéből áll elő. A végső pontszám számításában 0,60-as kollaboratív és 0,40-es tartalomalapú súlyt alkalmaztam; ezeket a súlyokat fejlesztői döntés alapján, próbaszámítások után választottam, nem
+formális optimalizálással. Ezt követően a rendszer kisebb többletpontot ad az aktuálisan nagyobb készleten lévő, illetve népszerűbb könyveknek. Az így kapott összesített pontszám alapján történik a könyvek rangsorolása és a végső ajánlási lista kialakítása.
+A bemutatott kódrészlet a megvalósítás lényegi elemeit szemlélteti, a teljes rendszer ennél részletesebb kezelést és kiegészítő funkciókat is tartalmaz.
+
+\subsection{Az ajánlórendszer formális működési specifikációja}
+
+A hibrid ajánlórendszer célja, hogy a felhasználó korábbi interakciói és a könyvek jellemzői alapján rangsorolt könyvlistát állítson elő.
+
+A számítás bemenetei a következők:
+\begin{itemize}
+	\item a felhasználó korábbi interakciói (\textit{kölcsönzések, értékelések, közösségi aktivitásból származó kapcsolódó adatok}),
+	\item a könyvek metaadatai (\textit{cím, szerző, kategória, leírás}),
+	\item a könyvek aktuális készletadatai,
+	\item a könyvek népszerűségi mutatója.
+\end{itemize}
+
+Az ajánlás csak olyan jelölt könyvekre készül, amelyekkel a felhasználó korábban még nem lépett olyan interakcióba, amely alapján a könyv ajánlási szempontból már látottnak minősül. A felhasználó által korábban már kölcsönzött vagy más módon figyelembe vett könyvek kizárásra kerülnek a végső ajánlási listából.
+
+Legyen $u$ az aktuális felhasználó, $b$ egy jelölt könyv. Ekkor a könyvhöz tartozó végső ajánlási pontszám:
+
+\[
+score(u,b) = 0.6 \cdot collab(u,b) + 0.4 \cdot content(u,b) + quantity\_boost(b) + popularity\_boost(b)
+\]
+
+ahol:
+\begin{itemize}
+	\item $collab(u,b)$ az együttműködésen alapuló komponens normalizált pontszáma,
+	\item $content(u,b)$ a tartalomalapú komponens normalizált pontszáma,
+	\item $quantity\_boost(b)$ a készlethez kapcsolódó kiegészítő pont,
+	\item $popularity\_boost(b)$ a népszerűséghez kapcsolódó kiegészítő pont.
+\end{itemize}
+
+A rendszer a kollaboratív és a tartalomalapú részpontszámokat külön-külön normalizálja, így azok közös skálán összevonhatók. Ha valamelyik komponens nem áll rendelkezésre -- például azért, mert nincs elegendő interakciós adat --, akkor annak értéke 0.
+
+A készletalapú többletpont számítása:
+
+\[
+quantity\_boost(b) = \frac{\min(quantity(b), 10)}{100}
+\]
+
+ahol $quantity(b)$ az adott könyvhöz tartozó aktuálisan elérhető példányszám. Ez azt jelenti, hogy a készletkomponens legfeljebb 0.10 többletpontot adhat. A korlátozás célja, hogy a készletinformáció javítsa az ajánlások gyakorlati használhatóságát, de ne írja felül a személyre szabott komponenseket.
+
+A népszerűségi többletpont számítása:
+
+\[
+popularity\_boost(b) = \frac{\min(popularity(b), 20)}{200}
+\]
+
+ahol $popularity(b)$ az adott könyvhöz tartozó népszerűségi mutató. Ez a komponens legfeljebb 0.10 értékkel járul hozzá a végső pontszámhoz. A levágás (\textit{clipping}) célja itt is az, hogy a népszerűség csak kiegészítő, ne pedig domináns tényező legyen.
+
+A végső rangsorolás során a rendszer az összes jelölt könyvre kiszámítja a $score(u,b)$ értéket, majd csökkenő sorrendbe rendezi a könyveket, és a legfeljebb \texttt{limit} darab legjobb elemet választja ki.
+
+Amennyiben a kiszámított ajánlási lista nem tartalmaz elegendő számú elemet, a rendszer \textbf{fallback mechanizmust} alkalmaz. Ennek során olyan könyvek kerülnek kiválasztásra, amelyek:
+\begin{itemize}
+	\item nem szerepelnek a már ajánlott elemek között,
+	\item nem tartoznak a felhasználó korábban már figyelembe vett könyvei közé,
+	\item amelyek nem szerepelnek a kizárt elemek között, elérhető példánnyal rendelkeznek, és népszerűségi, illetve rendelkezésre állási szempontok alapján előre kerülnek.
+\end{itemize}
+
+A fallback célja a hidegindítási helyzetek és az alacsony interakciószám kezelése. Ilyenkor az ajánlás kevésbé személyre szabott, de a rendszer továbbra is képes nem üres ajánlási listát előállítani.
+
+A jelenlegi implementációban a rendszer legfeljebb 6 elemből álló ajánlási listát ad vissza. Ez egy felületi és használhatósági döntés, amely a prototípus áttekinthetőségét szolgálja.
+
+\subsection{Paraméterválasztás indoklása és korlátok}
+
+A hibrid ajánlórendszerben alkalmazott súlyok (0,60 kollaboratív és 0,40 tartalomalapú komponens) heurisztikus módon kerültek meghatározásra. A választás célja az volt, hogy a rendszer elsődlegesen a felhasználói viselkedésmintákra támaszkodjon, ugyanakkor alacsony interakciószám (cold start helyzet) esetén is képes legyen ajánlási listát biztosítani.
+
+A paraméterek meghatározása nem formális optimalizálási eljárással történt. A választott súlyozás fejlesztői döntés eredménye volt; a cél az volt, hogy elegendő interakció esetén a kollaboratív komponens domináljon, kevés adat esetén pedig a tartalomalapú komponens is érdemben hozzájáruljon az ajánláshoz. A megoldás működőképessége demonstrálható volt, azonban a modell minősége nem került formális, metrikákon alapuló összehasonlító kiértékelésre.
+
+A jelenlegi implementáció prototípus jellegű, ezért a paraméterek adatvezérelt finomhangolása (pl. precision, recall vagy felhasználói visszajelzések alapján) nem került megvalósításra. Ez a rendszer egyik fő korlátja, amely a jövőbeli fejlesztések során továbbfejleszthető.
+
+A prototípusban a súlyok heurisztikusan kerültek meghatározásra; a rendszer nem tartalmaz metrikákon vagy felhasználói visszajelzéseken alapuló paraméteroptimalizálást. Ez a megközelítés egyszerűen implementálható, de a saját rendszerben nem teszi lehetővé a súlyok adatvezérelt finomhangolását és az ajánlások pontosságának objektív mérését.
+
+A hidegindítási (cold start) helyzet kezelésére a rendszer fallback mechanizmust alkalmaz. Amennyiben nincs elegendő interakciós adat, a fallback ajánlás a rendelkezésre álló példányszám, a népszerűségi mutató és - ha van ilyen mező - a megjelenési dátum alapján rangsorol.
+
+A további fejlesztések során indokolt lenne a súlyok és paraméterek empirikus, mérésen alapuló meghatározása, például felhasználói visszajelzések vagy offline kiértékelési metrikák (precision, recall) alapján.
+
+A jelenlegi implementáció ezért működő ajánlási prototípusnak tekinthető. A rendszer képes rangsorolt ajánlási lista előállítására és fallback ajánlás biztosítására, ugyanakkor az ajánlások minősége nem került formális, metrikákon alapuló validálásra. Emiatt a személyre szabás hatékonyságára vonatkozó állítások csak korlátozottan tehetők meg. 
+
+Fontos hangsúlyozni, hogy a jelen dolgozat az ajánlórendszer működőképességét és architekturális beillesztését mutatja be, nem pedig az ajánlások minőségének formális validálását.
+
+\section{Az Android alkalmazás felépítése}
+
+Az Android alkalmazás architektúrája többrétegű felépítést követ, amely jól elkülöníti a megjelenítési réteget, az alkalmazáslogikai réteget és az adatkezelési réteget. Ez a struktúra biztosítja a rendszer átláthatóságát, karbantarthatóságát és bővíthetőségét.
+
+A megjelenítési réteg az activities csomagban található, ahol az egyes képernyők külön Activity osztályokként kerültek megvalósításra, például HomeActivity, BookActivity, EventActivity vagy AdminDashboardActivity. Ezek felelősek a felhasználói felület megjelenítéséért és a felhasználói interakciók kezeléséért. A felületek XML alapú layout fájlok segítségével kerülnek definiálásra a res/layout mappában.
+
+Az alkalmazáslogikai réteg több komponens együttműködésével valósul meg. Az Activity-k a felhasználói eseményeket kezelik, és a megfelelő repository rétegen keresztül kommunikálnak az adatforrásokkal. Az adapters csomagban található adapterek, mint például a BookAdapter, EventAdapter vagy TopicAdapter, a listák és görgethető nézetek (RecyclerView) adatainak megjelenítéséért felelősek.
+
+Az adatkezelési réteg a repository és network csomagokban helyezkedik el. A repository osztályok, például BookRepository, EventRepository vagy UserRepository, közvetítő szerepet töltenek be az alkalmazás és az adatforrások között. Ezek a komponensek a hálózati kommunikációt az ApiService interfészen keresztül végzik, amely REST API hívásokat definiál. Az API hívások eredményei különböző response osztályokban kerülnek feldolgozásra, például BookResponse vagy EventsResponse.
+
+Az alkalmazás modell rétege a model csomagban található, ahol az adatstruktúrák reprezentációja történik, például Book, Event, User vagy Topic osztályok formájában. Ezek az objektumok a hálózati válaszok feldolgozását és az adatok alkalmazáson belüli kezelését támogatják.
+
+A rétegek elkülönítése javítja a komponensek áttekinthetőségét és egyszerűsíti a későbbi bővítést. Ez a felépítés például lehetővé tette, hogy a hálózati hívások az ApiService és repository rétegen keresztül egységesen kezelhetők legyenek.
+
+\subsection{Modulok}
+
+Az Android alkalmazás moduláris felépítésű, ahol a különböző funkciók elkülönített csomagokba szervezve találhatók. Az activities csomag tartalmazza a felhasználói felületekhez tartozó vezérlő osztályokat, míg az adapters csomag a listás megjelenítésért felelős komponenseket foglalja magában.
+
+A model csomag az adatmodelleket tartalmazza, amelyek az alkalmazásban kezelt entitásokat reprezentálják. A network csomag biztosítja a szerverrel való kommunikációt, beleértve az API hívásokat és a válaszobjektumokat. A \texttt{repository} csomag az adatkezelési logikát fogja össze, és egységes interfészt biztosít az alkalmazás többi része számára.
+
+Az Android alkalmazás több funkciója logikailag megfeleltethető az asztali rendszer megoldásainak, ezért a továbbiakban néhány reprezentatív példát mutatok be.
+
+\subsection{A mobil kliens által használt backend végpontok rövid specifikációja}
+
+A mobil kliens és a PHP backend közötti kommunikáció HTTP alapú kérésekkel történik. A válaszok JSON formátumban érkeznek. A prototípusban alkalmazott néhány végpontot a \ref{tab:api_spec_rovid} táblázat foglalja össze.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|p{4.4cm}|p{1.6cm}|p{2.3cm}|p{3.3cm}|p{2cm}|}
+		\hline
+		\textbf{Végpont} & \textbf{Metódus} & \textbf{Bemenet} & \textbf{Funkció} & \textbf{Válasz} \\ \hline
+		
+		/register.php & POST &
+		felhasználónév, e-mail, jelszó &
+		Új felhasználó regisztrálása egyediségellenőrzéssel &
+		siker/hiba, üzenet \\ \hline
+		
+		/login.php & POST &
+		felhasználónév, jelszó &
+		Felhasználó hitelesítése &
+		siker/hiba, user adatok \\ \hline
+		
+		/lease\_book.php & POST &
+		user\_id, book\_id, library\_id &
+		Könyv kölcsönzése készletellenőrzéssel és tranzakcióval &
+		siker/hiba, üzenet \\ \hline
+		
+		/add\_comment.php & POST &
+		user\_id, topic\_id, szöveg &
+		Hozzászólás létrehozása &
+		siker/hiba, üzenet \\ \hline
+		
+		/delete\_comment.php & POST &
+		comment\_id, user\_id &
+		Saját hozzászólás törlése jogosultságellenőrzéssel &
+		siker/hiba, üzenet \\ \hline
+		
+		/add\_admin\_book.php & POST &
+		admin\_id, könyv adatai &
+		Új könyv felvétele adminisztrátori jogosultsággal &
+		siker/hiba, üzenet \\ \hline
+		
+		/update\_admin\_event.php & POST &
+		admin\_id, event\_id, esemény adatai &
+		Esemény módosítása admin jogosultsággal &
+		siker/hiba, üzenet \\ \hline
+	\end{tabular}
+	\caption{A mobil kliens által használt fontosabb backend végpontok rövid specifikációja}
+	\label{tab:api_spec_rovid}
+\end{table}
+
+\subsection{Egyszerű adatkezelési műveletek közös megvalósítási mintája}
+
+A rendszer több funkciója – például regisztráció, profiladatok lekérdezése, bejegyzések és kommentek létrehozása, valamint az adminisztratív könyv- és eseménykezelés – azonos megvalósítási sémát követ. A felhasználói felület összegyűjti és alap szinten ellenőrzi a bemenetet, majd a megfelelő vezérlő- vagy modellrétegen keresztül kezdeményezi az adatbázis-műveletet. A tényleges adatkezelés a modellekben, illetve az Android kliens esetében a backend végpontokban történik.
+
+A desktop kliensben a nézetek nem tartalmaznak közvetlen SQL-lekérdezéseket; az Android kliens pedig backend végpontokon keresztül éri el az adatokat. Ezért az adatelérési műveletek elkülönített modellekben kerültek megvalósításra, míg a felületi réteg kizárólag a felhasználói interakciók kezeléséért és az eredmények megjelenítéséért felel. Ez csökkenti a kóduplikációt, és egyszerűbbé teszi a módosításokat.
+
+Az egyszerű CRUD jellegű műveletek szakmai szempontból kevésbé a felületi lépések, hanem inkább a validáció, a jogosultság-ellenőrzés és az adatintegritás biztosítása miatt lényegesek. Ennek megfelelően a továbbiakban a rendszer összetettebb és architekturálisan fontosabb folyamatait mutatom be részletesebben.
+
+\section{Kódminőség}
+
+A kódminőség teljes körű megítélése csak korlátozottan lehetséges, mivel a dolgozatban nem a teljes forráskód, hanem annak reprezentatív részletei szerepelnek. Emiatt az alábbi értékelés nem a teljes kódbázis kimerítő minősítését adja, hanem a bemutatott megoldások alapján levonható szakmai következtetéseket foglalja össze. 
+
+A bemutatott kódrészletekben megfigyelhető a megjelenítési, vezérlési és adatkezelési feladatok részleges elkülönítése, ami csökkenti a kóduplikációt és egyszerűbbé teszi a módosításokat. A Python kliensben a megjelenítési réteg, a vezérlési logika és az adatkezelési réteg részben elkülönülten jelenik meg: a \texttt{views} komponensek a felhasználói felületért, a vezérlési logika a műveletek koordinálásáért, míg a \texttt{model} réteg az adatbázis-műveletekért felel. Ez a felosztás javítja az átláthatóságot, csökkenti a kóduplikációt, és megkönnyíti a későbbi módosításokat. Hasonlóan kedvező megoldás, hogy a nézetek nem tartalmaznak közvetlen SQL-lekérdezéseket, így a megjelenítési és az adatkezelési felelősségek legalább alapvető szinten elválnak egymástól.
+
+A bemutatott megoldásban az adatbázis-műveletek paraméterezett lekérdezésekkel történnek, ami csökkenti az SQL injection kockázatát és biztonságosabb adatkezelést tesz lehetővé, mint a közvetlenül összefűzött SQL utasítások használata.
+
+A kritikus műveletekben tranzakciókezelés jelenik meg, különösen a kölcsönzési folyamatnál, ahol ez az adatkonzisztencia biztosítását szolgálja. A kölcsönzés több egymásra épülő lépésből áll, és ezek tranzakción belüli végrehajtása hozzájárul az adatkonzisztencia biztosításához.
+
+A kódminőséget gyengíti az általános kivételkezelés és a print-alapú hibajelzés. Ez fejlesztési célra elegendő, azonban éles környezetben nem tekinthető megfelelőnek, mivel nem biztosít strukturált naplózást és nem támogatja a hibák visszakövethetőségét.
+
+Architekturális szempontból korlátnak tekinthető a desktop kliens közvetlen adatbázis-hozzáférése is, amely növeli a csatoltságot és csökkenti a karbantarthatóságot (lásd \autoref{subsec:adat-hozzaferesi-modell} és \autoref{subsec:architekturali-kompromisszum}).
+
+A bemutatott részletek alapján a kódban azonosíthatók olyan megoldások, amelyek a karbantarthatóságot és a biztonságosabb működést támogatják, különösen a rétegek részleges szétválasztása, a paraméterezett lekérdezések és a tranzakciókezelt műveletek.
+
+A bemutatott megoldás működő demonstrációs prototípus, ugyanakkor több ponton továbbfejlesztést igényel, különösen a hibakezelés, a naplózás és az egységes szolgáltatási architektúra terén.
+
+Egy továbbfejlesztett változatban indokolt lenne
+\begin{itemize}
+	\item a közvetlen desktop adatbázis-hozzáférés kiváltása egységes backend API-val,
+	\item a hibakezelés finomítása konkrét kivételtípusokra bontott kezeléssel,
+	\item strukturált logging bevezetése naplószintekkel és perzisztens naplózással,
+	\item valamint az auditálható műveletvégrehajtás és a központosított hibafeldolgozás megvalósítása.
+\end{itemize}
+
+\begin{itemize}
+	\item \textbf{Megfigyelhető megoldások:}moduláris felépítés, paraméterezett lekérdezések, tranzakciókezelés.
+	\item \textbf{Azonosított korlátok:}\texttt{print} alapú hibajelzés, desktop oldali közvetlen DB-hozzáférés.
+	\item \textbf{Továbbfejlesztési irányok:}központosított logging, egységes backend API, auditálható hibakezelés.
+	
+	\section{Célkitűzés és eredménydefiníció}
+	
+	\begin{table}[H]
+		\centering
+		\small
+		\begin{tabular}{|p{4.2cm}|p{2cm}|p{2.2cm}|p{4.2cm}|}
+			\hline
+			\textbf{Cél} & \textbf{Python} & \textbf{Android} & \textbf{Bizonyíték} \\ \hline
+			
+			Állománykezelés & Megvalósult & Megvalósult & DB-terv, CRUD \\ \hline
+			
+			Keresés, elérhetőség & Megvalósult & Megvalósult & Keresés, T11 \\ \hline
+			
+			Kölcsönzés (tranzakció) & Megvalósult & Megvalósult & Implementáció, T5--T6 \\ \hline
+			
+			Közösségi funkciók & Megvalósult & Megvalósult & Topics, Comments, T7--T10 \\ \hline
+			
+			Admin funkciók & Megvalósult & Megvalósult & Admin felület, A1--A5 \\ \hline
+			
+			Többplatformos működés & Megvalósult & Megvalósult & Desktop + Android \\ \hline
+			
+			API-alapú architektúra & Fejlesztési irány & Megvalósult & Desktop: DB, Android: backend \\ \hline
+			
+			Ajánlórendszer validálás & Fejlesztési irány & Fejlesztési irány & Nincs formális értékelés \\ \hline
+			
+		\end{tabular}
+		\caption{Célkitűzések teljesülése kliensenként}
+		
+		A fenti összegzés alapján megállapítható, hogy a rendszer alapvető funkcionális céljai megvalósultak, ugyanakkor az architektúra egységesítése és az ajánlórendszer formális kiértékelése további fejlesztést igényel.
+	\end{table}
+\end{itemize}
+
+\chapter{Követelmények specifikációja}
+
+\subsection{Szerepkörök szerinti fő use case-ek}
+
+\subsubsection*{Általános felhasználó}
+\begin{itemize}
+	\item regisztráció és bejelentkezés,
+	\item könyvek keresése és részletes adatainak megtekintése,
+	\item könyvek elérhetőségének ellenőrzése könyvtáranként,
+	\item könyv kölcsönzésének kezdeményezése,
+	\item saját profil- és kölcsönzési adatok megtekintése,
+	\item vélemény létrehozása és hozzászólás írása,
+	\item saját bejegyzés vagy hozzászólás törlése,
+	\item események megtekintése.
+\end{itemize}
+
+\subsubsection*{Adminisztrátor}
+\begin{itemize}
+	\item bejelentkezés adminisztrátori jogosultsággal,
+	\item könyv hozzáadása a saját könyvtár állományához,
+	\item meglévő könyv adatainak és készletének módosítása,
+	\item esemény létrehozása, módosítása és törlése,
+	\item a saját könyvtárhoz tartozó kölcsönzések áttekintése.
+\end{itemize}
+	
+\subsection{Formális funkcionális követelmények}
+
+\begin{itemize}
+	\item \textbf{FK1:} A rendszer lehetővé teszi a felhasználó regisztrációját egyedi felhasználónévvel és e-mail címmel. \textit{(Tesztelve: T1, T2)}
+	\item \textbf{FK2:} A rendszer lehetővé teszi a felhasználók bejelentkezését felhasználónév és jelszó megadásával. \textit{(Tesztelve: T3, T4)}
+	\item \textbf{FK3:} A rendszer lehetővé teszi könyvek keresését és adatainak megjelenítését. \textit{(Tesztelve: T11)}
+	\item \textbf{FK4:} A rendszer lehetővé teszi könyvek kölcsönzését készletellenőrzéssel és tranzakciókezeléssel. \textit{(Tesztelve: T5, T6)}
+	\item \textbf{FK5:} A rendszer lehetővé teszi a felhasználók számára bejegyzések és hozzászólások létrehozását és törlését jogosultságellenőrzéssel. \textit{(Tesztelve: T7, T8, T9, T10)}
+	\item \textbf{FK6:} A rendszer lehetővé teszi, hogy az adminisztrátor könyvet adjon hozzá és módosítsa a saját könyvtárához tartozó könyvek adatait. \textit{(Tesztelve: A1, A2)}
+	\item \textbf{FK7:} A rendszer lehetővé teszi, hogy az adminisztrátor eseményt hozzon létre, módosítson és töröljön. \textit{(Tesztelve: A3, A4)}
+	\item \textbf{FK8:} A rendszer biztosítja, hogy az adminisztrátor csak a saját jogosultsági körébe tartozó adatokat módosíthassa. \textit{(Tesztelve: A5)}
+	\item \textbf{FK9:} A rendszer képes ajánlási lista előállítására hibrid ajánlórendszer alkalmazásával, valamint alacsony interakciószám esetén fallback ajánlás biztosítására. \textit{(Tesztelve: R1, R2)}
+\end{itemize}
+
+A formális funkcionális követelményekhez tartozó tesztesetek azonosítói már ezen a ponton feltüntetésre kerültek, míg a részletes tesztleírások és az összesített visszakövethetőségi mátrix a Tesztek fejezetben találhatók. Ez biztosítja, hogy minden követelményhez egyértelműen hozzárendelhető legyen legalább egy ellenőrző teszteset.
+	
+\subsection{Prioritás szerinti funkcionális követelmények}
+
+\subsubsection*{Elsődleges követelmények}
+\begin{itemize}
+	\item felhasználói regisztráció és bejelentkezés,
+	\item könyvek keresése és elérhetőségének megjelenítése,
+	\item könyvek kölcsönzése,
+	\item adminisztrátori könyvkezelés,
+	\item események megjelenítése.
+\end{itemize}
+
+\subsubsection*{Másodlagos követelmények}
+\begin{itemize}
+	\item felhasználói profiloldal,
+	\item vélemények és hozzászólások kezelése,
+	\item események adminisztrátori kezelése,
+	\item könyvajánlási funkció.
+\end{itemize}
+
+\subsection{Elfogadási feltételek}
+
+A rendszer akkor tekinthető a követelményeknek megfelelően működőnek, ha az alábbi feltételek teljesülnek:
+\begin{itemize}
+	\item a felhasználó érvényes adatok megadásával sikeresen tud regisztrálni és bejelentkezni,
+	\item a könyvkeresés eredményeként a rendszer megjeleníti a keresett könyveket és azok elérhetőségét,
+	\item kölcsönzés csak akkor hajtható végre, ha az adott könyvből van elérhető példány,
+	\item sikeres kölcsönzés után a készlet mennyisége csökken, és új kölcsönzési rekord jön létre,
+	\item a felhasználó csak a saját bejegyzését vagy hozzászólását törölheti,
+	\item az adminisztrátor csak a saját könyvtárához tartozó könyveket és eseményeket módosíthatja,
+	\item hibás vagy hiányos bemenet esetén a rendszer hibaüzenetet ad, és nem hoz létre részleges vagy ellentmondásos adatállapotot.
+\end{itemize}
+
+\subsection{Üzleti szabályok}
+
+A rendszer működését meghatározó üzleti szabályok összefoglalását a \ref{tab:tervezesi_dontesek}. táblázat is tartalmazza, a részletes szabályokat pedig az alábbi felsorolás ismerteti.
+
+A rendszer működését az alábbi fontosabb üzleti szabályok határozzák meg:
+
+\begin{itemize}
+	\item egy felhasználónév és egy e-mail cím csak egyszer szerepelhet a rendszerben,
+	\item egy könyv csak akkor kölcsönözhető ki, ha a kiválasztott könyvtárban legalább egy elérhető példány van,
+	\item kölcsönzés esetén a készletcsökkentés és a kölcsönzési rekord létrehozása egy tranzakción belül történik,
+	\item a felhasználó csak a saját bejegyzését és hozzászólását törölheti,
+	\item adminisztrátori művelet csak megfelelő jogosultság mellett hajtható végre,
+	\item az adminisztrátor csak a saját könyvtárához tartozó adatokat módosíthatja,
+	\item esemény csak érvényes adatokkal és a kötelező mezők kitöltésével rögzíthető.
+\end{itemize}
+
+\subsection{Nem funkcionális követelmények}
+
+\begin{itemize}
+	\item  a jelszavak kizárólag hash-elt formában tárolhatók, sima szöveges jelszó nem kerülhet az adatbázisba.
+	\item  a rendszer külön kezelje az általános felhasználói és adminisztrátori szerepkört, és a kritikus műveleteknél végezzen jogosultság-ellenőrzést.
+	\item  a több lépésből álló kritikus adatbázis-műveletek, különösen a kölcsönzés, tranzakciókezeléssel biztosítsák a konzisztens állapotot.
+	\item  a backend végpontok egységes, JSON alapú válaszformátumban jelezzék a sikeres és hibás műveleteket.
+	\item  a kliensoldali és szerveroldali komponensek moduláris felépítésűek legyenek, a megjelenítési és adatkezelési felelősségek lehetőség szerint elkülönítetten jelenjenek meg.
+	\item  a rendszer legalább két különböző klienskörnyezetben legyen bemutatható: asztali és Android platformon.
+	\item  a prototípus fejlesztői/demonstrációs környezetben dokumentált telepítési lépések alapján újraindítható legyen.
+\end{itemize}
+
+
+
+\chapter{Telepítési útmutató}
+
+Ebben a fejezetben a fejlesztett rendszer telepítésének és használatának lépéseit ismertetem. A cél egy olyan alapvető telepítési útmutató biztosítása, amely segíti a rendszer demonstrációs környezetben történő reprodukálását. A bemutatott lépések a fejlesztői és demonstrációs környezetre vonatkoznak, nem tekinthetők éles üzemeltetési ajánlásnak.
+
+\section{Előfeltételek}
+
+A rendszer fejlesztői és demonstrációs környezetben az alábbi komponensekkel került kipróbálásra:
+
+\begin{itemize}
+	\item Python 3.12
+	\item Android Studio Ladybug vagy újabb
+	\item Android SDK 34
+	\item Java JDK 17
+	\item PHP 8.2
+	\item MySQL 8.0 vagy MariaDB 10.x
+	\item Apache webszerver (pl. XAMPP csomag részeként)
+	\item Git 2.x
+\end{itemize}
+
+Demonstrációs célokra a XAMPP környezet használata ajánlott, mivel egy csomagban biztosítja az Apache és MySQL komponenseket.
+
+\section{A rendszer komponensei}
+
+A fejlesztett rendszer több egymással együttműködő komponensből áll:
+
+\begin{itemize}
+	\item Python alapú asztali kliens,
+	\item Android mobil kliens,
+	\item PHP alapú backend (REST-szerű API),
+	\item MySQL adatbázis.
+\end{itemize}
+
+A komponensek egymással együttműködve biztosítják a rendszer teljes funkcionalitását.
+
+\section{Forráskód letöltése}
+
+A projekt forráskódja GitHub tárhelyről tölthető le:
+
+\begin{itemize}
+	\item Python: \url{https://github.com/katonaBalintSandor/DN3OPW_2026_Python}
+	\item Android: \url{https://github.com/katonaBalintSandor/DN3OPW_2026_Java}
+\end{itemize}
+
+A letöltéshez a következő parancsok használhatók:
+
+\begin{verbatim}
+	git clone https://github.com/katonaBalintSandor/DN3OPW_2026_Python.git
+	git clone https://github.com/katonaBalintSandor/DN3OPW_2026_Java.git
+\end{verbatim}
+
+\section{Adatbázis inicializálása}
+
+\begin{enumerate}
+	\item Indítsuk el a MySQL szervert.
+	\item Hozzuk létre a \texttt{libraries} nevű adatbázist.
+	\item Állítsuk be a karakterkódolást (pl. utf8 vagy utf8\_hungarian\_ci).
+	\item Importáljuk a projektben található \texttt{libraries.sql} fájlt.
+\end{enumerate}
+
+Az importálás után a szükséges táblák és adatszerkezetek rendelkezésre állnak.
+
+\section{Konfiguráció}
+
+\subsection{Python kliens konfigurációja}
+
+A Python kliens adatbázis-kapcsolata paraméterezhető módon alakítható ki. A demonstrációs környezetben a következő értékek használhatók:
+
+\begin{verbatim}
+	DB_HOST=localhost
+	DB_USER=root
+	DB_PASSWORD=
+	DB_NAME=libraries
+\end{verbatim}
+
+\subsection{PHP backend}
+
+A backend adatbázis-kapcsolati adatait egy konfigurációs fájl tartalmazza (pl. \texttt{db.php}), ahol meg kell adni:
+
+\begin{itemize}
+	\item adatbázis hoszt
+	\item felhasználónév
+	\item jelszó
+	\item adatbázis neve
+\end{itemize}
+
+\subsection{Android kliens hálózati beállítása}
+
+Az Android alkalmazás nem a saját \texttt{localhost} címén éri el a fejlesztői gépen futó PHP backendet. Android emulátor használata esetén a fejlesztői gép \texttt{localhost} címe a vendégrendszerből a \texttt{10.0.2.2} címen érhető el.
+
+Ennek megfelelően az API alapcím például:
+
+\begin{verbatim}
+	http://10.0.2.2/szakdolgozat_api/
+\end{verbatim}
+
+Fizikai Android eszköz használata esetén a fejlesztői gép helyi hálózati IP-címét kell megadni, például:
+
+\begin{verbatim}
+	http://192.168.1.100/szakdolgozat_api/
+\end{verbatim}
+
+Ebben az esetben fontos, hogy:
+\begin{itemize}
+	\item a telefon és a szervert futtató gép ugyanazon a helyi hálózaton legyen,
+	\item az Apache webszerver fusson,
+	\item a tűzfal engedélyezze a kapcsolatot.
+\end{itemize}
+
+\section{Adminisztrátori fiók létrehozása}
+
+A demonstrációs környezetben az adminisztrátor nem regisztrálható a felhasználói felületen keresztül, ezért az admin fiók manuálisan hozható létre az \texttt{admins} táblában.
+
+A létrehozáshoz szükséges adatok:
+\begin{itemize}
+	\item felhasználónév,
+	\item jelszó hash,
+	\item admin kód,
+	\item könyvtár azonosító.
+\end{itemize}
+
+Példa SQL beszúrásra:
+
+\begin{verbatim}
+	INSERT INTO admins (username, password, admin_code, library_id)
+	VALUES (
+	'admin1',
+	'$2b$12$peldaHasheltJelszo...',
+	'ADM123',
+	1
+	);
+\end{verbatim}
+
+A jelszó nem sima szövegként, hanem hash-elt formában kerül tárolásra. 
+A demonstrációhoz a hash érték előállítható például PHP-ben a \texttt{password\_hash()} függvénnyel vagy Pythonban a \texttt{bcrypt} \cite{owasp_auth} könyvtárral.
+
+Példa PHP-ben:
+
+\begin{verbatim}
+	<?php
+	echo password_hash('adminjelszo', PASSWORD_DEFAULT);
+	?>
+\end{verbatim}
+
+Példa Pythonban:
+
+\begin{verbatim}
+	import bcrypt
+	print(bcrypt.hashpw("adminjelszo".encode(), bcrypt.gensalt()).decode())
+\end{verbatim}
+
+A bejelentkezéshez a felhasználónév, jelszó és admin kód együttes megadása szükséges.
+
+\section{A rendszer indítása}
+
+A demonstrációs környezetben a rendszer indítása a következő sorrendben történik:
+
+\begin{enumerate}
+	\item Indítsuk el az Apache és MySQL szolgáltatásokat (például XAMPP Control Panel segítségével).
+	\item Hozzuk létre a \texttt{libraries} adatbázist.
+	\item Importáljuk a \texttt{libraries.sql} fájlt.
+	\item Másoljuk a PHP backend fájljait a webszerver \texttt{htdocs} könyvtárába.
+	\item Ellenőrizzük, hogy a backend elérhető-e böngészőből, például:
+	\begin{verbatim}
+		http://localhost/szakdolgozat_api/login.php
+	\end{verbatim}
+	\item Indítsuk el a Python klienst:
+	\begin{verbatim}
+		python main.py
+	\end{verbatim}
+	\item Android Studio használata esetén indítsuk el az emulátort vagy csatlakoztassunk fizikai eszközt.
+	\item Ellenőrizzük, hogy az Android kliensben az API alapcím megfelelően van-e beállítva:
+	\begin{verbatim}
+		http://10.0.2.2/szakdolgozat_api/
+	\end{verbatim}
+\end{enumerate}
+
+\section{A backend telepítése}
+
+A PHP backend fájljait az Apache webszerver által kiszolgált könyvtárba kell elhelyezni. XAMPP használata esetén ez tipikusan a \texttt{htdocs} mappa.
+
+Példa:
+
+\begin{verbatim}
+	D:\xampp\htdocs\szakdolgozat_api\
+\end{verbatim}
+
+Ebben a könyvtárban helyezkednek el a PHP végpontok, például:
+\begin{itemize}
+	\item \texttt{register.php}
+	\item \texttt{login.php}
+	\item \texttt{lease\_book.php}
+	\item \texttt{add\_admin\_book.php}
+	\item \texttt{update\_admin\_event.php}
+\end{itemize}
+
+A böngészőből vagy kliensből így érhetők el például:
+
+\begin{verbatim}
+	http://localhost/szakdolgozat_api/register.php
+	http://localhost/szakdolgozat_api/login.php
+\end{verbatim}
+
+\section{Gyors hibakeresési ellenőrzőlista}
+
+Amennyiben a rendszer nem indul el megfelelően, az alábbi pontok ellenőrzése javasolt:
+
+\begin{itemize}
+	\item fut-e az Apache webszerver,
+	\item fut-e a MySQL szolgáltatás,
+	\item létezik-e a libraries adatbázis,
+	\item sikerült-e importálni a libraries.sql fájlt,
+	\item helyes-e a Python kliens adatbázis-konfigurációja,
+	\item helyes-e az Android kliens API alapcíme,
+	\item Android emulátor esetén valóban a 10.0.2.2 cím szerepel-e a konfigurációban,
+	\item létrejött-e legalább egy admin rekord az admins táblában.
+\end{itemize}
+
+\section{Fejlesztői dokumentáció}
+
+Ez az alfejezet a fejlesztői környezet reprodukálásához szükséges, ellenőrizhető minimális lépéseket tartalmazza. 
+A leírás célja, hogy a projekt egy tiszta környezetben, a forráskód letöltése után önállóan elindítható legyen.
+
+\subsection{Szükséges komponensek és verziók}
+
+A rendszer az alábbi környezetben lett tesztelve:
+
+\begin{itemize}
+	\item Python 3.12
+	\item PHP 8.2
+	\item MySQL 8.0 / MariaDB 10.x
+	\item Apache (XAMPP)
+	\item Android Studio (Ladybug vagy újabb)
+	\item Android SDK 34
+	\item JDK 17
+	\item Git 2.x
+\end{itemize}
+
+\subsection{Repository-k letöltése}
+
+\begin{lstlisting}[style=console]
+	git clone https://github.com/katonaBalintSandor/DN3OPW_2026_Python.git
+	git clone https://github.com/katonaBalintSandor/DN3OPW_2026_Java.git
+\end{lstlisting}
+
+\subsection{Projekt struktúra}
+
+A PHP backend mappája:
+
+\begin{lstlisting}[style=console]
+	htdocs/szakdolgozat_api/
+	db.php
+	login.php
+	register.php
+	lease_book.php
+	...
+\end{lstlisting}
+
+Fontos: minden endpoint a \texttt{db.php} fájlt használja adatbázis kapcsolatra.
+
+\subsection{Adatbázis létrehozása}
+
+\begin{lstlisting}[style=console]
+	mysql -u root -p -e "CREATE DATABASE libraries CHARACTER SET utf8mb4;"
+	mysql -u root -p libraries < libraries.sql
+\end{lstlisting}
+
+(Opcionális teszt adatbázis:)
+\begin{lstlisting}[style=console]
+	mysql -u root -p -e "CREATE DATABASE libraries_test;"
+\end{lstlisting}
+
+\subsection{PHP backend konfiguráció}
+
+A backend adatbázis kapcsolatát a \texttt{db.php} fájl tartalmazza:
+
+\begin{lstlisting}[language=PHP]
+	$host = "127.0.0.1";
+	$username = "root";
+	$password = "";
+	$dbname = "libraries";
+\end{lstlisting}
+
+Teszt adatbázis használata:
+
+\begin{lstlisting}[style=console]
+	http://localhost/szakdolgozat_api/get_all_books.php?test=1
+\end{lstlisting}
+
+Ez automatikusan a \texttt{libraries\_test} adatbázist használja.
+
+\subsection{Backend elérési út (API base URL)}
+
+A backend alap URL:
+
+\begin{lstlisting}[style=console]
+	http://localhost/szakdolgozat_api/
+\end{lstlisting}
+
+Példák:
+
+\begin{lstlisting}[style=console]
+	http://localhost/szakdolgozat_api/login.php
+	http://localhost/szakdolgozat_api/register.php
+	http://localhost/szakdolgozat_api/get_all_books.php
+\end{lstlisting}
+
+\subsection{Python környezet és függőségek}
+
+\begin{lstlisting}[style=console]
+	cd DN3OPW_2026_Python
+	python -m venv .venv
+	.venv\Scripts\activate
+	pip install -r requirements.txt
+\end{lstlisting}
+
+requirements.txt tartalma:
+\begin{lstlisting}[style=console]
+	pip install mysql-connector-python requests pandas numpy scikit-learn pillow pytest
+\end{lstlisting}
+
+\subsection{Python adatbázis konfiguráció}
+
+A \texttt{db.py} modul környezeti változókat használ:
+
+\begin{lstlisting}[style=console]
+	DB_HOST=localhost
+	DB_USER=root
+	DB_PASSWORD=
+	DB_NAME=libraries
+\end{lstlisting}
+
+A kapcsolat létrehozása:
+
+\begin{lstlisting}[language=Python]
+	connection = get_connection()
+\end{lstlisting}
+
+\subsection{Android kliens konfiguráció}
+
+Emulátor esetén:
+
+\begin{lstlisting}[style=console]
+	http://10.0.2.2/szakdolgozat_api/
+\end{lstlisting}
+
+Fizikai eszköz esetén:
+
+\begin{lstlisting}[style=console]
+	http://<szerver_ip>/szakdolgozat_api/
+\end{lstlisting}
+
+\subsection{Tesztelés}
+
+Backend gyors ellenőrzés böngészőből:
+
+\begin{lstlisting}[style=console]
+	http://localhost/szakdolgozat_api/get_all_books.php
+\end{lstlisting}
+
+Várt válasz: JSON formátum.
+
+\subsection{Rendszer indítása}
+
+\begin{enumerate}
+	\item Apache és MySQL indítása (XAMPP).
+	\item Adatbázis létrehozása és importálása.
+	\item Backend bemásolása:
+	\begin{lstlisting}[style=console]
+		htdocs/szakdolgozat_api/
+	\end{lstlisting}
+	\item Backend tesztelése böngészőből.
+	\item Python kliens indítása:
+	\begin{lstlisting}[style=console]
+		python main.py
+	\end{lstlisting}
+	\item Android alkalmazás futtatása.
+\end{enumerate}
+
+\subsection{Automatizált tesztek futtatása}
+
+A projektben Python, PHP backend és Android oldali automatizált tesztek is készültek.
+
+\subsubsection*{Python tesztek}
+\begin{lstlisting}[style=console]
+	pytest tests/unit -v
+	pytest tests/integration/test_db_auth.py -v
+	pytest tests/integration/test_db_lease.py -v
+	pytest tests/integration/test_db_recommender.py -v
+	pytest tests/integration/test_db_topics.py -v
+\end{lstlisting}
+
+\subsubsection*{PHP backend integrációs tesztek}
+\begin{lstlisting}[style=console]
+	pytest tests/integration/test_php_lease.py -v
+	pytest tests/integration/test_php_lease_concurrency.py -v
+	pytest tests/integration/test_php_login.py -v
+	pytest tests/integration/test_php_register.py -v
+	pytest tests/integration/test_php_update_event.py -v
+\end{lstlisting}
+
+\subsubsection*{Android unit tesztek}
+\begin{lstlisting}[style=console]
+	.\gradlew.bat :app:testDebugUnitTest
+\end{lstlisting}
+
+\subsubsection*{Android füsttesztek}
+\begin{lstlisting}[style=console]
+	.\gradlew.bat :app:connectedDebugAndroidTest
+\end{lstlisting}
+
+\subsection{Gyors ellenőrzőlista fejlesztőknek}
+
+A fejlesztői környezet akkor tekinthető helyesen beállítottnak, ha az alábbi feltételek teljesülnek:
+
+\begin{itemize}
+	\item a Python kliens elindul és létre tudja hozni az adatbázis-kapcsolatot,
+	\item a \texttt{libraries} adatbázis és a szükséges táblák léteznek,
+	\item a PHP végpontok böngészőből vagy kliensből elérhetők,
+	\item az Android kliens eléri a megfelelő API alapcímet,
+	\item legalább az alapvető automatizált tesztek sikeresen lefutnak.
+\end{itemize}
+
+\section{Felhasználói útmutató}
+
+Ebben az alfejezetben röviden összefoglalom a rendszer főbb használati lépéseit a felhasználói és adminisztrátori munkafolyamatok szempontjából. A bemutatás az asztali környezetben készült képernyőképek segítségével történik, a mobilos verzió működése ezzel megegyezik. A cél nem a belső működés ismertetése, hanem annak bemutatása, hogy a rendszerben milyen tipikus műveletek hajthatók végre.
+
+\subsection{Általános felhasználói munkafolyamat}
+
+A rendszer használata tipikusan a következő lépésekből áll:
+
+\subsubsection*{1. Regisztráció}
+Az új felhasználó a regisztrációs felületen megadja a keresztnevét, vezetéknevét, felhasználónevét, e-mail-címét és jelszavát. A rendszer ellenőrzi, hogy a felhasználónév és az e-mail cím egyedi-e. Sikeres regisztráció esetén a felhasználó rekordja létrejön az adatbázisban.
+
+	\begin{figure}[H]
+		\centering
+		\includegraphics[width=0.9\textwidth]{register.png}
+		\caption{Regisztrációs felület}
+		\label{fig:imgregister}
+	\end{figure}
+
+\subsubsection*{2. Bejelentkezés}
+A regisztráció után a felhasználó a belépési felületen a felhasználónév és jelszó megadásával jelentkezhet be. Sikeres hitelesítés esetén a rendszer betölti a felhasználói főoldalt.
+
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{login.png}
+	\caption{Bejelentkezői felület}
+	\label{fig:login}
+\end{figure}
+
+\subsubsection*{3. Könyvkeresés}
+Egy kiválasztott könyvtár részleteinek a megtekintésekor a felhasználó kulcsszó alapján kereshet könyvekre. A rendszer megjeleníti a keresett találatokat, valamint a könyvek alapadatait.
+
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{search.png}
+	\caption{Könyv keresésének egyik felülete}
+	\label{fig:search}
+\end{figure}
+
+\subsubsection*{4. Könyv részleteinek megtekintése}
+A találati listából kiválasztott könyvnél részletes adatok jelennek meg, például a cím, szerző, kategória, kiadási dátum, leírás és az elérhető példányszám.
+
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{bookdetails.png}
+	\caption{Könyv részleteinek megjelenítő felülete}
+	\label{fig:bookdetails}
+\end{figure}
+
+\subsubsection*{5. Kölcsönzés}
+Ha a kiválasztott könyvből az adott könyvtárban van elérhető példány, a felhasználó kölcsönzést kezdeményezhet. Sikeres művelet esetén a rendszer csökkenti a készletet és rögzíti a kölcsönzést.
+
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{lease.png}
+	\caption{Könyv kölcsönzése}
+	\label{fig:lease}
+\end{figure}
+
+\subsubsection*{6. Vélemény és hozzászólás}
+A felhasználó a rendszer közösségi funkcióin keresztül véleményt írhat egy könyvhöz kapcsolódó bejegyzés formájában, illetve hozzászólhat más felhasználók bejegyzéseihez. A saját tartalmak törlésére is lehetősége van, más felhasználók tartalmait azonban nem törölheti.
+
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{topic.png}
+	\caption{Egy adott bejegyzés felülete}
+	\label{fig:topic}
+\end{figure}
+
+\subsubsection*{7. Események megtekintése}
+A felhasználó megtekintheti a könyvtárak által közzétett eseményeket, azok alapadatait és időpontjait.
+
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{event.png}
+	\caption{Események listázása}
+	\label{fig:event}
+\end{figure}
+
+
+\subsection{Adminisztrátori munkafolyamat}
+
+Az adminisztrátor a rendszerben külön bejelentkezési folyamattal rendelkezik.
+
+\subsubsection*{1. Adminisztrátori bejelentkezés}
+Az adminisztrátor felhasználónév, jelszó és admin kód megadásával jelentkezik be. Sikeres hitelesítés után az adminisztrátori felület töltődik be.
+
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{adminlogin.png}
+	\caption{Admin bejelentkező felület}
+	\label{fig:adminlogin}
+\end{figure}
+
+\subsubsection*{2. Könyvkezelés}
+Az adminisztrátor új könyvet vehet fel a saját könyvtárához, illetve módosíthatja a meglévő könyvek adatait és készletét. A rendszer csak a saját jogosultsági körébe tartozó adatok módosítását engedi.
+
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{adminbook.png}
+	\caption{Admin könyvkezelő felület}
+	\label{fig:adminbook}
+\end{figure}
+
+\subsubsection*{3. Eseménykezelés}
+Az adminisztrátor új eseményt hozhat létre, meglévő eseményt módosíthat vagy törölhet. A műveletek során a rendszer ellenőrzi, hogy az esemény az adott adminisztrátor könyvtárához tartozik-e.
+
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{adminevent.png}
+	\caption{Admin eseménykezelő felület}
+	\label{fig:adminevent}
+\end{figure}
+
+\subsubsection*{4. Kölcsönzések áttekintése}
+Az adminisztrátor megtekintheti a saját könyvtárához tartozó kölcsönzéseket, ezáltal nyomon követheti az állomány használatát.
+
+	\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.9\textwidth]{adminprofile.png}
+	\caption{Admin kölcsönzések kezelő felülete}
+	\label{fig:adminprofile}
+\end{figure}
+
+\chapter{Tesztek}
+
+Ebben a fejezetben a rendszer működésének ellenőrzésére alkalmazott tesztelési folyamatot és a végrehajtott teszteseteket mutatom be. A cél annak igazolása, hogy a rendszer megfelel a korábban megfogalmazott funkcionális és nem funkcionális követelményeknek.
+
+\section{Követelmények, megvalósítás és tesztek megfeleltetése}
+
+Az alábbi összefoglaló táblázat a funkcionális követelmények, a megvalósítás helye, a kapcsolódó tesztesetek és a teljesülési státusz közötti megfeleltetést mutatja be. A táblázat célja annak egyértelművé tétele, hogy mely követelmények valósultak meg teljes körűen, melyek csak részben, illetve mely elemek tekinthetők prototípus jellegűnek.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|p{1cm}|p{3.5cm}|p{3cm}|p{2cm}|p{2cm}|}
+		\hline
+		\textbf{ID} & \textbf{Követelmény} & \textbf{Megvalósítás} & \textbf{Teszt} & \textbf{Státusz} \\ \hline
+		
+		FK1 & Regisztráció (egyedi user, e-mail) & 2. fejezet & T1, T2 & Teljesült \\ \hline
+		FK2 & Bejelentkezés & 2. fejezet & T3, T4 & Teljesült \\ \hline
+		FK3 & Könyvkeresés és megjelenítés & 2. fejezet & T11 & Teljesült \\ \hline
+		FK4 & Kölcsönzés (készlet, tranzakció) & 2. fejezet & T5, T6 & Teljesült \\ \hline
+		FK5 & Bejegyzés, komment, törlés & 2. fejezet & T7--T10 & Teljesült \\ \hline
+		FK6 & Admin könyv hozzáadás/módosítás & 2. fejezet & A1, A2 & Teljesült \\ \hline
+		FK7 & Admin esemény kezelés & 2. fejezet & A3, A4 & Teljesült \\ \hline
+		FK8 & Jogosultságkezelés (admin) & 2. fejezet & A5 & Teljesült \\ \hline
+		FK9 & Ajánlórendszer (hibrid) & 2. fejezet & R1, R2 & Részben \\ \hline
+		
+	\end{tabular}
+	\caption{Funkcionális követelmények és tesztelésük}
+\end{table}
+
+A táblázat alapján a fő funkcionális követelmények teljesültek, az ajánlórendszer pedig működő prototípusként készült el; formális minőségi kiértékelése a dolgozat keretein kívül maradt. 
+
+\section{Tesztelési módszertan}
+
+A rendszer ellenőrzése manuális tesztesetekkel és automatizált tesztekkel történt; a manuális tesztek a fő felhasználói és adminisztrátori forgatókönyveket fedték le. A tesztelés során külön figyelmet fordítottam az alábbi területekre:
+
+\begin{itemize}
+	\item helyes működés (pozitív tesztek),
+	\item hibakezelés (negatív tesztek),
+	\item jogosultságkezelés,
+	\item adatkonzisztencia és tranzakciókezelés,
+	\item ajánlórendszer működése.
+\end{itemize}
+
+A tesztek egységes struktúrában kerültek dokumentálásra, amely tartalmazza az előfeltételeket, a bemenetet, a végrehajtási lépéseket, valamint az elvárt és tényleges eredményeket.
+
+\section{Felhasználói funkciók tesztelése}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|p{0.5cm}|p{2.1cm}|p{2.2cm}|p{1.8cm}|p{2.0cm}|p{1.7cm}|p{2.6cm}|}
+		\hline
+		\textbf{ID} & \textbf{Funkció} & \textbf{Előfeltétel} & \textbf{Bemenet} & \textbf{Lépések} & \textbf{Elvárt} & \textbf{Tényleges} \\ \hline
+		
+		T1 & Regisztráció & Nincs user & Új adatok & Mentés & Siker & User létrejött \\ \hline
+		
+		T2 & Regisztráció & Létező e-mail & Duplikált & Mentés & Hiba & Hiba, nincs új rekord \\ \hline
+		
+		T3 & Bejelentkezés & Létező user & Hibás jelszó & Login & Elutasítás & Nincs belépés \\ \hline
+		
+		T4 & Bejelentkezés & Létező user & Helyes adatok & Login & Belépés & Sikeres login \\ \hline
+		
+		T5 & Kölcsönzés & Készlet > 0 & Könyv & Kölcsönzés & Siker & Készlet csökkent \\ \hline
+		
+		T6 & Kölcsönzés & Készlet = 0 & Könyv & Kölcsönzés & Hiba & Nincs változás \\ \hline
+		
+		T7 & Törlés (topic) & Más user & ID & Törlés & Tiltás & Nem törölhető \\ \hline
+		
+		T8 & Törlés (topic) & Saját & ID & Törlés & Siker & Törölve \\ \hline
+		
+		T9 & Komment & Bejelentkezett & Üres & Mentés & Hiba & Nincs mentés \\ \hline
+		
+		T10 & Komment & Bejelentkezett & Szöveg & Mentés & Siker & Mentve \\ \hline
+		
+		T11 & Keresés & Van adat & Kulcsszó & Keresés & Találat & Lista megjelenik \\ \hline
+		
+	\end{tabular}
+	\caption{Felhasználói tesztesetek (tömörített)}
+\end{table}
+
+\section{Adminisztrátori funkciók tesztelése}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|p{0.6cm}|p{2cm}|p{2cm}|p{2cm}|p{1.5cm}|p{1.3cm}|p{3.2cm}|}
+		\hline
+		\textbf{ID} & \textbf{Funkció} & \textbf{Előfeltétel} & \textbf{Bemenet} & \textbf{Lépések} & \textbf{Elvárt} & \textbf{Tényleges} \\ \hline
+		
+		A1 & Könyv hozzáadás & Admin belépve & Helyes adatok & Mentés & Siker & Könyv megjelent, mentve \\ \hline
+		
+		A2 & Könyv hozzáadás & Admin belépve & Hibás dátum & Mentés & Hiba & Hibaüzenet, nincs mentés \\ \hline
+		
+		A3 & Esemény létrehozás & Admin belépve & Múlt dátum & Mentés & Hiba & Mentés elutasítva \\ \hline
+		
+		A4 & Esemény módosítás & Saját esemény & Új adatok & Mentés & Siker & Adatok frissültek \\ \hline
+		
+		A5 & Jogosultság & Más admin eseménye & Módosítás & Mentés & Tiltás & Nem módosítható \\ \hline
+		
+	\end{tabular}
+	\caption{Adminisztrátori tesztesetek (tömörített)}
+\end{table}
+
+\section{Ajánlórendszer tesztelése}
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|p{1.2cm}|p{2cm}|p{2.5cm}|p{2cm}|p{2cm}|p{3.2cm}|}
+		\hline
+		\textbf{ID} & \textbf{Funkció} & \textbf{Előfeltétel} & \textbf{Lépések} & \textbf{Elvárt} & \textbf{Tényleges} \\ \hline
+		
+		R1 & Ajánlás & Van előzmény & Főoldal & Könyv lista & Korábbi interakciókhoz illeszkedő könyvek \\ \hline
+		
+		R2 & Ajánlás & Új user & Főoldal & Népszerű lista & Népszerű könyvek (fallback) \\ \hline
+		
+	\end{tabular}
+	\caption{Ajánlórendszer tesztelése (tömörített)}
+\end{table}
+
+\section{Automatizált tesztek}
+
+Az alkalmazás manuális tesztelése mellett automatikus tesztek is készültek. A Python komponensek ellenőrzésére pytest alapú egység- és integrációs teszteket alkalmaztam, amelyek a regisztráció, bejelentkezés, kölcsönzés, jogosultságkezelés és ajánlórendszer kritikus eseteit fedik le. A PHP backend fő végpontjai HTTP \cite{rest_api_best_practices,http_overview,networking_alt} alapú integrációs tesztekkel kerültek ellenőrzésre. Az Android kliens esetében helyi egységtesztek (local unit tests) és néhány füstteszt
+(smoke test) készült. 
+A tesztek elsődlegesen helyi fejlesztői környezetben kerültek futtatásra.
+
+\subsection{Python tesztek}
+
+A Python komponensek tesztelése \texttt{pytest} keretrendszerrel történt. A tesztek a projekt \texttt{tests} könyvtárában találhatók, külön \texttt{unit} és \texttt{integration} almappákban.
+
+A tesztek futtatása:
+
+\begin{verbatim}
+	pytest tests/
+\end{verbatim}
+
+A \texttt{unit} tesztek izolált környezetben, mockolt adatbázissal futnak, míg az \texttt{integration} tesztek valós teszt adatbázis-kapcsolatot használnak.
+
+A unit tesztek során az alkalmazás fő üzleti logikájának működése került ellenőrzésre izolált környezetben, mockolt adatbázis- és egyéb külső függőségek használatával. A tesztek vizsgálták a felhasználó hitelesítését (helyes és hibás jelszó esetén), a regisztráció folyamatát (sikeres létrehozás és duplikált felhasználó vagy e-mail kezelése), a könyvkölcsönzés működését készlet függvényében, valamint az ajánlórendszer helyességét, beleértve a már látott könyvek kiszűrését, a fallback ajánlások használatát, a maximális elemszám betartását, a duplikációk elkerülését és a nem létező felhasználók kezelését. Emellett tesztelésre került a témák törlésének jogosultságkezelése is, biztosítva, hogy csak a létrehozó felhasználó törölhesse az adott elemet.
+
+Az integrációs tesztek során a felhasználó hitelesítés (helyes és hibás jelszóval), a regisztráció (új felhasználó létrehozása és duplikált felhasználó vagy e-mail elutasítása), a könyvkölcsönzés működése készlet függvényében, az ajánlórendszer logikája (már látott könyvek kizárása, fallback ajánlások biztosítása, valamint a maximális ajánlási elemszám betartása), valamint a témák törlésének jogosultságkezelése (csak a létrehozó törölheti) kerültek tesztelésre, valós teszt adatbázisban.
+
+A Python unit tesztek futtatása során a következő eredmények születtek:
+\begin{lstlisting}[style=console]
+	==================== test session starts ====================
+	
+	collected 15 items                                                                                                                                                                                                                                                                                                                                                                                                               
+	
+	tests/unit/test_auth.py::test_authenticate_success PASSED                                                                                                                                                                                                                                                                                                                                                                 
+	tests/unit/test_auth.py::test_authenticate_wrong_password_returns_none PASSED                                                                                                                                                                                                                                                                                                                                              
+	tests/unit/test_auth.py::test_register_success PASSED                                                                                                                                                                                                                                                                                                                                                                      
+	tests/unit/test_auth.py::test_register_duplicate_user_or_email_rejected PASSED                                                                                                                                                                                                                                                                                                                                             
+	tests/unit/test_auth_controller.py::test_authenticate_success PASSED                                                                                                                                                                                                                                                                                                                                                       
+	tests/unit/test_lease.py::test_lease_book_success_when_stock_available PASSED                                                                                                                                                                                                                                                                                                                                              
+	tests/unit/test_lease.py::test_lease_book_fails_when_no_stock PASSED                                                                                                                                                                                                                                                                                                                                                       
+	tests/unit/test_recommender.py::test_seen_books_not_returned PASSED                                                                                                                                                                                                                                                                                                                                                    
+	tests/unit/test_recommender.py::test_new_user_gets_fallback_when_no_candidates PASSED                                                                                                                                                                                                                                                                                                                                      
+	tests/unit/test_recommender.py::test_recommendations_return_max_6 PASSED                                                                                                                                                                                                                                                                                                                                                   
+	tests/unit/test_recommender.py::test_nonexistent_user_returns_empty_list PASSED                                                                                                                                                                                                                                                                                                                                            
+	tests/unit/test_recommender.py::test_fallback_does_not_duplicate_existing_recommendations PASSED                                                                                                                                                                                                                                                                                                                           
+	tests/unit/test_recommender.py::test_interacted_books_are_filtered_out_before_scoring PASSED                                                                                                                                                                                                                                                                                                                               
+	tests/unit/test_topics.py::test_only_owner_can_delete_topic PASSED                                                                                                                                                                                                                                                                                                                                                         
+	tests/unit/test_topics.py::test_owner_can_delete_topic PASSED
+	
+	===================== 15 passed in 9.82s ====================
+	
+\end{lstlisting}
+
+Parancs: pytest tests/unit -v
+
+Futtatás dátuma: 2026. április 15.
+
+
+A Python integrációs tesztek futtatása során a következő eredmények születtek:
+
+\begin{lstlisting}[style=console]
+	==================== test session starts ====================
+	
+	collected 10 items                                                                                                                                                                                                                                                                                                                                                                                                               
+	
+	tests/integration/test_db_auth.py::test_db_authenticate_success PASSED                                                                                                                                                                                                                                                                                                                                                     
+	tests/integration/test_db_auth.py::test_db_authenticate_wrong_password_returns_none PASSED                                                                                                                                                                                                                                                                                                                                 
+	tests/integration/test_db_auth.py::test_db_register_inserts_new_user PASSED                                                                                                                                                                                                                                                                                                                                                
+	tests/integration/test_db_auth.py::test_db_register_rejects_duplicate_user_or_email PASSED                                                                                                                                                                                                                                                                                                                                 
+	tests/integration/test_db_lease.py::test_lease_book_success_when_stock_available PASSED                                                                                                                                                                                                                                                                                                                                    
+	tests/integration/test_db_recommender.py::test_db_seen_books_not_returned PASSED                                                                                                                                                                                                                                                                                                                                           
+	tests/integration/test_db_recommender.py::test_db_new_user_gets_fallback PASSED                                                                                                                                                                                                                                                                                                                                            
+	tests/integration/test_db_recommender.py::test_db_recommendations_return_max_6 PASSED                                                                                                                                                                                                                                                                                                                                      
+	tests/integration/test_db_topics.py::test_only_owner_can_delete_topic PASSED                                                                                                                                                                                                                                                                                                                                               
+	tests/integration/test_db_topics.py::test_owner_can_delete_topic PASSED 
+	
+	===================== 10 passed in 3.54s ====================
+	
+\end{lstlisting}
+
+Parancs: pytest tests/integration/test\_db\_auth.py tests/integration/test\_db\_lease.py tests/integration/test\_db\_recommender.py tests/integration/test\_db\_topics.py -v 
+
+Futtatás dátuma: 2026. április 15.
+
+\subsection{PHP backend tesztek futtatása}
+
+A PHP backend tesztelése HTTP alapú integrációs tesztekkel történt. A tesztek során a backend végpontjai valós HTTP POST kéréseken keresztül kerültek meghívásra automatizált Python szkriptek segítségével.
+
+A tesztek minden esetben előkészített adatbázis-állapotból indultak, majd a válaszok és az adatbázis változásai egyaránt ellenőrzésre kerültek.
+
+Egy tipikus kérés felépítése a következő:
+
+\begin{verbatim}
+	POST /api/lease_book.php
+	
+	{
+		"user_id": 1,
+		"book_id": 2,
+		"library_id": 1
+	}
+\end{verbatim}
+
+A válasz JSON formátumban érkezik, például:
+
+\begin{verbatim}
+	{
+		"success": true,
+		"message": "Sikeres kölcsönzés"
+	}
+\end{verbatim}
+
+A tesztelés során az alábbi működések kerültek ellenőrzésre:
+
+\begin{itemize}
+	\item Könyvkölcsönzés logika:
+	\begin{itemize}
+		\item sikeres kölcsönzés készlet esetén,
+		\item ismételt kölcsönzés elutasítása készlethiány esetén,
+		\item készlet megfelelő csökkenése az adatbázisban.
+	\end{itemize}
+	
+	\item Párhuzamos működés:
+	\begin{itemize}
+		\item egyidejű kérések esetén csak egy tranzakció lehet sikeres.
+	\end{itemize}
+	
+	\item Felhasználókezelés:
+	\begin{itemize}
+		\item sikeres regisztráció új felhasználóval,
+		\item duplikált regisztráció elutasítása,
+		\item hibás jelszó esetén sikertelen bejelentkezés.
+	\end{itemize}
+	
+	\item Validáció és hibakezelés:
+	\begin{itemize}
+		\item hibás bemeneti adatok (pl. dátumformátum) elutasítása,
+		\item megfelelő hibaüzenetek visszaadása.
+	\end{itemize}
+	
+	\item Adatbázis integritás:
+	\begin{itemize}
+		\item kölcsönzési rekordok helyes létrejötte,
+		\item inkonzisztens állapotok elkerülése.
+	\end{itemize}
+\end{itemize}
+
+A pytest alapú automatizált PHP integrációs tesztek futtatása során a következő eredmények születtek:
+
+\begin{lstlisting}[style=console]
+	==================== test session starts ====================
+	
+	collected 6 items                                                                                                                                                                                                                                                                                                                                                                                                              
+	
+	tests/integration/test_php_lease.py::test_php_lease_book_one_success_one_fail PASSED                                                                                                                                                                                                                                                                                                                                       
+	tests/integration/test_php_lease_concurrency.py::test_php_lease_parallel_only_one_succeeds PASSED                                                                                                                                                                                                                                                                                                                        
+	tests/integration/test_php_login.py::test_php_login_wrong_password PASSED                                                                                                                                                                                                                                                                                                                                                  
+	tests/integration/test_php_register.py::test_php_register_success PASSED                                                                                                                                                                                                                                                                                                                                                   
+	tests/integration/test_php_register.py::test_php_register_duplicate_fails PASSED                                                                                                                                                                                                                                                                                                                                           
+	tests/integration/test_php_update_event.py::test_php_update_event_invalid_date PASSED   
+	
+	===================== 6 passed in 1.12s ====================
+	
+\end{lstlisting}
+
+Parancs: pytest tests/integration/test\_php\_lease.py tests/integration/test\_php\_lease\_concurrency.py tests/integration/test\_php\_login.py tests/integration/test\_php\_register.py tests/integration/test\_php\_update\_event.py -v
+
+Futtatás dátuma: 2026. április 15.
+
+\subsection{Android unit tesztek}
+
+ A unit tesztek célja a kliensoldali validációs és egyszerű üzleti logikai függvények helyességének ellenőrzése volt.
+ 
+ Az Android unit tesztek az Android Studio környezetből vagy Gradle segítségével futtathatók.
+ 
+ Android Studio használata esetén:
+ \begin{verbatim}
+ 	Run > Run Tests
+ \end{verbatim}
+ 
+ Parancssorból például:
+ \begin{verbatim}
+ 	.\gradlew.bat :app:testDebugUnitTest
+ \end{verbatim}
+ 
+ Ezek a tesztek helyi JVM környezetben futnak, ezért gyorsan végrehajthatók, és nem igényelnek emulátort vagy fizikai eszközt.
+ 
+ A unit tesztek során az alábbi működések kerültek ellenőrzésre:
+ \begin{itemize}
+ 	\item e-mail formátum validáció,
+ 	\item regisztrációs adatok ellenőrzése (hibás e-mail, nem egyező jelszavak),
+ 	\item dátumformátum validáció,
+ 	\item egyszerű üzleti logika (pl. kölcsönzés csak pozitív készlet esetén).
+ \end{itemize}
+ 
+A Gradle alapú Android unit tesztek futtatása során a következő eredmények születtek:
+
+ 
+ \begin{lstlisting}
+BUILD SUCCESSFUL in 1s
+22 test completed: 0 failed
+ \end{lstlisting}
+ 
+ Parancs: \texttt{.\textbackslash gradlew.bat :app:testDebugUnitTest}
+ 
+ Futtatás dátuma: 2026. április 15.
+ 
+ \subsection{Android integrációs tesztek}
+ 
+ A füsttesztek Android emulátoron vagy fizikai eszközön futtathatók. Ezek a tesztek az Android Studio instrumented test infrastruktúráját és az Espresso keretrendszert használják.
+ 
+ Android Studio használata esetén:
+ \begin{verbatim}
+ 	Run > Run 'All Instrumented Tests'
+ \end{verbatim}
+ 
+ Parancssorból például:
+ \begin{verbatim}
+.\gradlew.bat :app:connectedDebugAndroidTest
+ \end{verbatim}
+ 
+A füsttesztek a felhasználói felületen keresztüli főbb validációs és hibakezelési forgatókönyveket vizsgálták.
+
+Az ellenőrzött esetek a következők voltak:
+
+\begin{itemize}
+	\item \textbf{Regisztrációs folyamat hibás e-mail címmel:}
+	\begin{itemize}
+		\item a felhasználó kitölti a regisztrációs mezőket,
+		\item érvénytelen e-mail címet ad meg,
+		\item a regisztráció indítása után a rendszer hibaüzenetet jelenít meg.
+	\end{itemize}
+	
+	\item \textbf{Admin eseményszerkesztés hibás dátummal:}
+	\begin{itemize}
+		\item a szerkesztő felület előre betöltött eseményadattal indul,
+		\item a dátum mezőbe hibás formátum kerül,
+		\item mentés után a rendszer hibaüzenetet jelenít meg.
+	\end{itemize}
+\end{itemize}
+
+A füsttesztek célja nem a teljes funkcionalitás kimerítésének ellenőrzése volt, hanem annak gyors vizsgálata, hogy a legfontosabb felületi validációk és hibajelzések valóban működnek-e a felhasználói nézetből.
+
+A Gradle alapú Android integrációs tesztek futtatása során a következő eredmények születtek:
+
+ \begin{lstlisting}
+	BUILD SUCCESSFUL in 20s
+	Finished 3 tests on Medium_Phone_API_35(AVD) - 0 failed
+\end{lstlisting}
+
+Parancs: \texttt{.\textbackslash gradlew.bat :app:connectedDebugAndroidTest}
+
+Futtatás dátuma: 2026. április 15.
+
+\section{Tesztelés értékelése}
+
+A bemutatott manuális és automatizált tesztek alapján a fő felhasználói forgatókönyvek működése ellenőrizhető volt. A dokumentált tesztekben a pozitív alapforgatókönyvek a várt működést mutatták, különösen a regisztráció, a bejelentkezés, a kölcsönzés és az admin műveletek esetén.
+
+Az ajánlórendszer tesztelése ebben a dolgozatban elsősorban funkcionális szintű volt. A vizsgálat azt ellenőrizte, hogy a rendszer képes-e ajánlási lista előállítására, kizárja-e a már látott elemeket, illetve új felhasználók esetén alkalmazza-e a fallback mechanizmust. A tesztelése során a rendszer képes volt ajánlási lista előállítására, valamint új felhasználók esetén fallback mechanizmust alkalmazni.
+
+A tesztelés elsősorban funkcionális szintű volt; az ajánlások minőségét precision/recall jellegű metrikákkal nem értékeltem. Ennek következtében a rendszer jelenlegi formájában inkább működő prototípusnak tekinthető, mintsem validált ajánlórendszernek.
+
+\begin{table}[H]
+	\centering
+	\small
+	\begin{tabular}{|p{3.5cm}|p{8cm}|p{3cm}|}
+		\hline
+		\textbf{Tesztkörnyezet} & \textbf{Parancs} & \textbf{Eredmény} \\ \hline
+		
+		Python unit tesztek & pytest tests/ & 15/15 sikeres \\ \hline
+		
+		Python integrációs tesztek & pytest tests/integration/test\_db\_*.py & 10/10 sikeres \\ \hline
+		
+		PHP integrációs tesztek & pytest tests/integration/test\_php\_*.py & 6/6 sikeres \\ \hline
+		
+		Android unit tesztek & .\textbackslash gradlew.bat :app:testDebugUnitTest & 22/22 sikeres \\ \hline
+		
+		Android füsttesztek & .\textbackslash gradlew.bat :app:connectedDebugAndroidTest & 3/3 sikeres \\ \hline
+		
+	\end{tabular}
+	\caption{Automatizált tesztek parancsai és eredményei}
+	\label{tab:teszt_parancsok_eredmenyek}
+\end{table}
+	
+\chapter*{Összegzés}
+\addcontentsline{toc}{chapter}{Összegzés}
+
+A dolgozat célja egy többplatformos könyvtárkezelő rendszer tervezése és működő prototípusának megvalósítása volt. A fejlesztés eredményeként létrejött egy olyan rendszer, amely asztali és mobil környezetben is támogatja a könyvek keresését, az elérhetőség megjelenítését, a kölcsönzési folyamat kezelését, az adminisztratív műveleteket, valamint az alapvető közösségi funkciókat.
+
+A megvalósított prototípus szakmailag lényeges elemei közé tartozik a tranzakciókezelt kölcsönzés, a szerepköralapú jogosultságkezelés, a két eltérő kliensplatform támogatása, valamint a mobil klienshez kapcsolódó backend-alapú működés. A rendszer emellett egy hibrid ajánlórendszer prototípusát is tartalmazza, amely tartalomalapú és együttműködésen alapuló komponensek kombinálásával állít elő ajánlási listát.
+
+A dolgozat egyik fontos eredménye annak bemutatása, hogy a könyvtári funkciók több, eltérő technológiájú komponens együttműködésével is egységes rendszerbe szervezhetők. Ugyanakkor a jelenlegi architektúra részben heterogén \cite{microservices}.
+
+Az ajánlórendszer esetében a dolgozat egy működő megoldást mutat be, azonban annak minősége nem került formális, metrikákon alapuló kiértékelésre. Ennek megfelelően ez a komponens jelenleg továbbfejlesztési irányként is értelmezhető.
+
+Összességében a dolgozat eredménye egy működő, többkomponensű könyvtárkezelő rendszerprototípus, amely túlmutat az egyszerű adatkezelő alkalmazásokon, mivel tranzakciókezelési, jogosultsági, architekturális és ajánlórendszeri szempontból is összetettebb megoldást valósít meg. A rendszer megfelelő alapot biztosít a későbbi egységesítéshez, biztonsági továbbfejlesztéshez és funkcionális bővítéshez.
+
+A jövőbeli fejlesztések közé tartozik az architektúra egységesítése, a biztonsági megoldások erősítése, valamint az ajánlórendszer finomhangolása adatvezérelt módszerekkel. További irány lehet a mobilalkalmazás bővítése (például értesítések bevezetése), az API fejlesztése, valamint statisztikai és riportálási funkciók kialakítása.
+
+A rendszer komplexitását a korábban bemutatott technikai megoldások is jól szemléltetik, amelyek közül a legfontosabbak a következők:
+
+\begin{itemize}
+	\item \textbf{Tranzakciókezelt kölcsönzés:} a könyvkölcsönzés során a készlet ellenőrzése, csökkentése és a kölcsönzési rekord létrehozása egy tranzakción belül történik, így biztosítva az adatkonzisztenciát.
+	
+	\item \textbf{Szerepköralapú jogosultságkezelés:} a rendszer külön kezeli a felhasználói és adminisztrátori szerepköröket, eltérő hitelesítési és műveleti szabályokkal, valamint jogosultságellenőrzéssel.
+	
+	\item \textbf{Több kliens támogatása:} a rendszer két különböző technológiájú klienssel (Python asztali és Android mobil) valósítja meg ugyanazt a funkcionalitást.
+	
+	\item \textbf{Backend alapú működés:} az Android kliens egy PHP backend rétegen keresztül kommunikál, amely validációt, adatkezelést és API működést biztosít.
+	
+	\item \textbf{Hibrid ajánlórendszer:} a rendszer tartalomalapú és együttműködésen alapuló ajánlást kombinál, és ezekből súlyozott módon állít elő ajánlási listát.
+\end{itemize}
+
+	
+\begin{thebibliography}{99}
+	
+	\bibitem{networking_alt}
+	\textsc{Peterson, L. – Davie, B.}: Computer Networks: A Systems Approach. Elsevier, 2011. \\
+	\url{https://book.systemsapproach.org/security/systems.html#transport-layer-security-tls-ssl-https} \\
+	
+	\bibitem{text_mining_alt}
+	\textsc{Jurafsky, D. – Martin, J. H.}: Speech and Language Processing (3rd ed. draft). Stanford University, 2023. \\
+	\url{https://web.stanford.edu/~jurafsky/slp3/} \\
+	
+	\bibitem{foundations_db}
+	\textsc{Abiteboul, S. – Hull, R. – Vianu, V.}: Foundations of Databases. Addison-Wesley, 1995. \\
+	\url{http://webdam.inria.fr/Alice/} \\
+	Hozzáférés: 2026. április 15.
+	
+	\bibitem{redbook}
+	\textsc{Hellerstein, J. M. – Stonebraker, M.}: Readings in Database Systems (5th ed.). MIT Press, 2015. \\
+	\url{http://www.redbook.io/} \\
+	
+	\bibitem{http_overview}
+	\textsc{MDN Web Docs}: HTTP Overview. Mozilla Foundation. \\
+	\url{https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview} \\
+	
+	\bibitem{recsys_survey}
+	\textsc{Zhang, S. et al.}: Deep Learning Based Recommender System: A Survey. \textit{arXiv}, 2017. \\
+	\url{https://arxiv.org/pdf/1707.07435.pdf} \\
+	
+	\bibitem{neural_cf}
+	\textsc{He, X. et al.}: Neural Collaborative Filtering. \textit{arXiv}, 2017. \\
+	\url{https://arxiv.org/pdf/1708.05031.pdf} \\
+	
+	\bibitem{matrix_factorization}
+	\textsc{Koren, Y.}: Matrix Factorization Techniques for Recommender Systems. \textit{IEEE Computer}, 2009. \\
+	\url{https://datajobs.com/data-science-repo/Recommender-Systems-[Netflix].pdf} \\
+	
+	\bibitem{mmds}
+	\textsc{Leskovec, J. – Rajaraman, A. – Ullman, J. D.}: Mining of Massive Datasets. Cambridge University Press, 2020. \\
+	\url{http://www.mmds.org/} \\
+	
+	\bibitem{ir_book}
+	\textsc{Manning, C. D. – Raghavan, P. – Schütze, H.}: Introduction to Information Retrieval. Cambridge University Press, 2008. \\
+	\url{https://nlp.stanford.edu/IR-book/pdf/irbookonlinereading.pdf} \\
+	
+	\bibitem{owasp_auth}
+	\textsc{OWASP Foundation}: Authentication Cheat Sheet. OWASP Cheat Sheet Series. \\
+	\url{https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html} \\
+	
+	\bibitem{rest_api_best_practices}
+	\textsc{Microsoft}: Web API Design Best Practices. Microsoft Learn. \\
+	\url{https://learn.microsoft.com/en-us/azure/architecture/best-practices/api-design} \\
+	
+	\bibitem{microservices_scaling}
+	\textsc{Dragoni, N. et al.}: Microservices: How To Make Your Application Scale. \textit{arXiv}, 2017. \\
+	\url{https://arxiv.org/pdf/1702.07149} \\
+	
+	\bibitem{ml_recsys_review}
+	\textsc{Portugal, I. – Alencar, P. – Cowan, D.}: The Use of Machine Learning Algorithms in Recommender Systems: A Systematic Review. \textit{arXiv}, 2015. \\
+	\url{https://arxiv.org/pdf/1511.05263} \\
+	
+	\bibitem{aggarwal_recsys}
+	\textsc{Aggarwal, C. C.}: Recommender Systems: The Textbook. Springer, 2016. \\
+	\url{https://pzs.dstu.dp.ua/DataMining/recom/bibl/1aggarwal_c_c_recommender_systems_the_textbook.pdf} \\
+	
+	\bibitem{libraries_digital_challenges_2024}
+	\textsc{Kumar, A. – Singh, R.}: Reimagining Libraries in the Digital Era: Balancing Tradition and Innovation. \textit{International Journal of Humanities and Social Science Management}, 2024. \\
+	\url{https://ijhssm.org/issue_dcp/Reimagining%20Libraries%20in%20the%20Digital%20Era%20%20Balancing%20Tradition%20and%20Innovation..pdf} \\
+	
+	\bibitem{libraries_digital_issues_2023}
+	\textsc{Rahman, M.}: Library and Information Services in the Digital Era. \textit{Acta Informatica Malaysia}, 2023. \\
+	\url{https://actainformaticamalaysia.com/archives/AIM/2aim2023/2aim2023-113-121.pdf} \\
+	
+	\bibitem{python_scientific}
+	\textsc{Van Rossum, G. – Drake, F. L.}: The Python Tutorial. Python Software Foundation. \\
+	\url{https://docs.python.org/3/tutorial/} \\
+	
+	\bibitem{python_research}
+	\textsc{Prechelt, L.}: Two Comparisons of Programming Languages. University of Karlsruhe, 2000. \\
+	\url{https://page.mi.fu-berlin.de/prechelt/Biblio/jccpprtTR.pdf} \\
+	
+	\bibitem{db_theory}
+	\textsc{Date, C. J.}: An Introduction to Database Systems (8th ed.). Addison-Wesley, 2004. \\
+	\url{https://www.dcs.warwick.ac.uk/~hugh/TTM/DTATRM.pdf} \\
+	
+	\bibitem{microservices}
+	\textsc{Dragoni, N. et al.}: Microservices: Yesterday, Today, and Tomorrow. \textit{arXiv}, 2016. \\
+	\url{https://arxiv.org/pdf/1606.04036.pdf} \\
+	
+	\bibitem{tkinter_book}
+	\textsc{Roseman, M.}: Modern Tkinter for Busy Python Developers. \\
+	\url{https://tkdocs.com/tutorial/} \\
+	
+	\bibitem{hci_book}
+	\textsc{Shneiderman, B. et al.}: Designing the User Interface (6th ed.). Pearson, 2016. \\
+	\url{https://www.cs.umd.edu/users/ben/goldenrules.html} \\
+	
+	\bibitem{customtkinter}
+	\textsc{Schimansky, T.}: CustomTkinter Documentation. \\
+	\url{https://customtkinter.tomschimansky.com/} \\
+	
+	\bibitem{java_book}
+	\textsc{Eck, D. J.}: Introduction to Programming Using Java. Hobart and William Smith Colleges, 2015. \\
+	\url{https://math.hws.edu/javanotes/} \\
+	
+	\bibitem{php_modern}
+	\textsc{Lockhart, J.}: Modern PHP. O'Reilly Media, 2015. \\
+	\url{https://github.com/codeguy/php-the-right-way} \\
+	
+	\bibitem{dbms_compare_multi}
+	\textsc{Choina, M. – Skublewska-Paszkowska, M.}: Performance Analysis of Relational Databases: MySQL, PostgreSQL and Oracle. \textit{ResearchGate}, 2022. \\
+	\url{https://www.researchgate.net/publication/364068579_Performance_analysis_of_relational_databases_MySQL_PostgreSQL_and_Oracle_using_Doctrine_libraries} \\
+	
+	\bibitem{fowler_arch}
+	\textsc{Fowler, M.}: Patterns of Enterprise Application Architecture. Addison-Wesley, 2002. \\
+	\url{https://martinfowler.com/architecture/} \\
+	
+\end{thebibliography}
+	
+	\includepdf{nyilatkozat/nyilatkozat.pdf}
+	
+\end{document}
